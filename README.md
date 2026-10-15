@@ -37,7 +37,7 @@ A topologia equilibra serviços gerenciados para garantir disponibilidade contí
 ![System Design](docs/system-design.png)
 
 ### Recursos Cloud Utilizados:
-* **Compute (PaaS / Containers):** Render Web Services ou Google Cloud Run para hospedagem do container Docker stateless.
+* **Compute (PaaS / Containers):** Render Web Services para hospedagem do container Docker stateless.
 * **Database (DBaaS Serverless):** Neon ou Supabase (PostgreSQL gerenciado com PgBouncer integrado).
 * **Borda e Proxy:** Load Balancer nativo da PaaS com terminação TLS/HTTPS automática.
 * **CI/CD:** GitHub Actions com integração direta de secrets.
@@ -63,7 +63,7 @@ A topologia equilibra serviços gerenciados para garantir disponibilidade contí
 ## 5. Plano de Escalonamento (Auto Scaling)
 
 * **Scale-to-Zero & Cold Starts:** Em períodos sem tráfego, os contêineres entram em repouso absoluto, zerando o consumo de horas computacionais. A inicialização a frio (cold start) é minimizada pelo uso de imagens Docker enxutas (Python Alpine/Slim).
-* **Escalonamento Horizontal e Métricas:** Em plataformas PaaS e Serverless Containers (Google Cloud Run e Render), o escalonamento horizontal é ativado primariamente pela saturação da concorrência de requisições simultâneas em trânsito (por exemplo, ao ultrapassar o threshold configurado de 80 conexões simultâneas por container), provisionando novas réplicas antes que ocorra sobrecarga direta de CPU ou memória.
+* **Escalonamento Horizontal e Métricas:** Em plataformas PaaS e Serverless Containers (Render), o escalonamento horizontal é ativado primariamente pela saturação da concorrência de requisições simultâneas em trânsito (por exemplo, ao ultrapassar o threshold configurado de 80 conexões simultâneas por container), provisionando novas réplicas antes que ocorra sobrecarga direta de CPU ou memória.
 * **Resiliência via Connection Pooling:** A proliferação de réplicas de containers não satura o PostgreSQL, pois todas as requisições canalizam-se através da camada intermediária de pooling transacional (PgBouncer).
 
 ## 6. Estrutura de Banco de Dados (SQLAlchemy)
@@ -222,7 +222,7 @@ Análise orçamentária demonstrando a conformidade estrita com a restrição de
 
 | Componente | Provedor / Serviço | Modalidade de Cobrança | Custo Mensal Estimado |
 
-| Runtime do Container | Render / Google Cloud Run | Free Tier (Instância Web com scale-to-zero) | US$ 0,00 |
+| Runtime do Container | Render | Free Tier (Instância Web com scale-to-zero) | US$ 0,00 |
 
 | Banco de Dados Relacional | Neon DB / Supabase | Free Tier (PostgreSQL Serverless persistente) | US$ 0,00 |
 
