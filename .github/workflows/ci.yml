@@ -1,19 +1,42 @@
-name: CI Pipeline
+name: CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
-  build-and-test:
+  validate:
     runs-on: ubuntu-latest
-
     steps:
-    - name: Checkout do código
-      uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-    - name: Validar sintaxe do Dockerfile
-      run: |
-        docker build -t test-build . || echo "Dockerfile ainda em construção"
+      - name: Detect implementation status
+        id: implementation
+        shell: bash
+        run: |
+          if [[ -f requirements.txt && -f app.py ]]; then
+            echo "implemented=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "implemented=false" >> "$GITHUB_OUTPUT"
+            echo "PEI 1: aplicação Flask ainda não foi adicionada; validação estrutural."
+          fi
+
+      - name: Set up Python
+        if: steps.implementation.outputs.implemented == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        if: steps.implementation.outputs.implemented == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Run tests
+        if: steps.implementation.outputs.implemented == 'true'
+        run: pytest -q
+
+      - name: Build Docker image
+        run: docker build --tag pei-api-rest:ci .

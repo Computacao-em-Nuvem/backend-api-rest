@@ -1,23 +1,23 @@
-# Stage 1: Build & Dependências
-FROM node:20-alpine AS builder
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci
+# Dockerfile planejado para a API Flask (PEI 1)
+FROM python:3.11-slim
 
-# Stage 2: Imagem Final de Produção (Stateless e Leve)
-FROM node:20-alpine AS runner
 WORKDIR /app
 
-ENV NODE_ENV=production
-# Porta padrão dinamicamente sobrescrita pela PaaS em runtime
-ENV PORT=8000
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
 
-COPY --from=builder /app/node_modules ./node_modules
+# O arquivo será utilizado quando requirements.txt e a aplicação Flask
+# forem adicionados na etapa de implementação.
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
 COPY . .
 
-# Execução como usuário não-root (Boas práticas de segurança)
-USER node
+# Execução sem root quando a aplicação estiver implementada.
+RUN useradd --create-home appuser
+USER appuser
 
 EXPOSE 8000
 
-CMD ["node", "src/index.js"]
+# O módulo final poderá ser app:app ou app:create_app(), conforme a estrutura adotada.
+CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-8000} app:app"]

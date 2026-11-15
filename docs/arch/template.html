@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>System Design</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; }
+  body {
+    background: #0d0f14;
+    background-image: radial-gradient(#ffffff0d 1px, transparent 1px);
+    background-size: 22px 22px;
+    font-family: Inter, "Segoe UI", sans-serif; color: #e6e8ee;
+    position: relative; overflow: hidden;
+  }
+  .abs { position: absolute; }
+  .title { left: 60px; top: 34px; }
+  .title h1 { font-size: 38px; font-weight: 800; letter-spacing: -0.5px; }
+  .title p { margin-top: 6px; font-size: 18px; color: #9aa3b5; }
+  .badge-top { right: 60px; top: 46px; display: flex; gap: 10px; }
+  .pill { font-size: 14px; font-weight: 600; padding: 7px 14px; border-radius: 999px; border: 1px solid #2c3242; background: #161a23; color: #c5cbd8; }
+
+  .zone { border: 2px solid; border-radius: 22px; padding: 22px 24px; }
+  .zone h2 { font-size: 26px; font-weight: 700; text-align: center; margin-bottom: 4px; }
+  .zone .sub { font-size: 14px; text-align: center; color: #8d96a8; margin-bottom: 18px; }
+
+  .z-client { left: 60px; top: 150px; width: 440px; height: 300px; border-color: #3b82f6; background: #0f1a2e; box-shadow: 0 0 40px #3b82f622; }
+  .z-client h2 { color: #60a5fa; }
+  .z-cicd { left: 60px; top: 490px; width: 440px; height: 390px; display: flex; flex-direction: column; justify-content: space-evenly; border-color: #a855f7; background: #1a1229; box-shadow: 0 0 40px #a855f722; }
+  .z-cicd h2 { color: #c084fc; }
+  .z-render { left: 620px; top: 150px; width: 700px; height: 730px; border-color: #2dd4bf; background: #0d1f1d; box-shadow: 0 0 50px #2dd4bf22; }
+  .z-render h2 { color: #5eead4; }
+  .z-db { left: 1440px; top: 270px; width: 420px; height: 490px; border-color: #f97316; background: #22150c; box-shadow: 0 0 40px #f9731622; }
+  .z-db h2 { color: #fb923c; }
+
+  .row { display: flex; justify-content: space-around; align-items: flex-start; }
+  .item { display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; color: #d3d8e3; text-align: center; }
+  .item small { color: #8d96a8; font-size: 12.5px; font-weight: 400; }
+  .ico { width: 78px; height: 78px; border-radius: 18px; background: #ffffff0d; border: 1px solid #ffffff14; display: flex; align-items: center; justify-content: center; }
+  .ico svg { width: 44px; height: 44px; }
+  .ico.sm { width: 54px; height: 54px; border-radius: 14px; }
+  .ico.sm svg { width: 30px; height: 30px; }
+
+  .foot { margin-top: 20px; font-size: 13.5px; color: #93c5fd; text-align: center; background: #3b82f614; border: 1px dashed #3b82f655; border-radius: 10px; padding: 8px; }
+
+  .flow { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .arrow-r { color: #6b7280; font-size: 22px; }
+  .steps { display: flex; gap: 8px; justify-content: center; margin: 18px 0 14px; }
+  .step { font-size: 13.5px; font-weight: 600; padding: 8px 12px; border-radius: 10px; background: #a855f71f; border: 1px solid #a855f755; color: #e9d5ff; display: flex; align-items: center; gap: 6px; }
+  .step svg { width: 16px; height: 16px; }
+  .ok { text-align: center; font-size: 14.5px; font-weight: 600; color: #86efac; background: #22c55e14; border: 1px solid #22c55e55; border-radius: 10px; padding: 10px; }
+
+  .rhead { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .rhead svg { width: 34px; height: 34px; }
+  .container { margin-top: 6px; border: 2px dashed #2496ed; border-radius: 16px; padding: 16px 18px 18px; background: #2496ed0c; }
+  .ctitle { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; color: #7cc4ff; margin-bottom: 16px; }
+  .ctitle svg { width: 30px; height: 30px; }
+  .ctitle span { font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #2496ed22; color: #9fd3ff; margin-left: auto; }
+  .stack { display: flex; align-items: stretch; gap: 10px; }
+  .card { flex: 1; background: #0b1514; border: 1px solid #ffffff18; border-radius: 14px; padding: 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+  .card b { font-size: 16px; }
+  .card small { font-size: 12.5px; color: #8d96a8; line-height: 1.35; }
+  .card .ico { width: 64px; height: 64px; }
+  .card .ico svg { width: 38px; height: 38px; }
+  .card.jwt { border-color: #ec489966; background: #ec48990f; }
+  .sep { display: flex; align-items: center; color: #5eead4; font-size: 20px; }
+
+  .secrets { margin-top: 22px; display: flex; align-items: center; gap: 16px; border: 1px solid #facc1555; background: #facc150d; border-radius: 16px; padding: 16px 18px; }
+  .secrets .ico { background: #facc1514; border-color: #facc1544; width: 64px; height: 64px; }
+  .secrets b { font-size: 16px; color: #fde68a; }
+  .secrets p { font-size: 13px; color: #a8a29e; margin-top: 4px; }
+  .chips { display: flex; gap: 8px; margin-top: 8px; }
+  .chip { font-family: "JetBrains Mono", Consolas, monospace; font-size: 13px; padding: 5px 10px; border-radius: 8px; background: #0d0f14; border: 1px solid #facc1555; color: #fde68a; }
+
+  .notes { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .note { font-size: 13px; color: #a7f3d0; background: #2dd4bf10; border: 1px solid #2dd4bf33; border-radius: 10px; padding: 9px 12px; display: flex; align-items: center; gap: 8px; }
+  .note svg { width: 16px; height: 16px; flex: none; }
+
+  .dbhead { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 4px; }
+  .dbhead svg { width: 36px; height: 36px; }
+  .pg { margin: 8px auto 0; display: flex; flex-direction: column; align-items: center; gap: 12px; background: #0f0b08; border: 1px solid #ffffff18; border-radius: 16px; padding: 22px; }
+  .pg .ico { width: 96px; height: 96px; border-radius: 22px; }
+  .pg .ico svg { width: 58px; height: 58px; }
+  .pg b { font-size: 19px; }
+  .pg small { font-size: 13px; color: #8d96a8; }
+  .dbchips { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .dbchip { display: flex; align-items: center; gap: 10px; font-size: 14px; padding: 10px 14px; border-radius: 10px; background: #f973160f; border: 1px solid #f9731644; color: #fed7aa; }
+  .dbchip svg { width: 18px; height: 18px; flex: none; }
+  .dbchip code { font-family: "JetBrains Mono", Consolas, monospace; font-size: 13px; color: #fdba74; }
+  .dbchip.off { background: #ffffff06; border-color: #ffffff1c; color: #8d96a8; }
+
+  .legend { left: 60px; top: 912px; width: 1800px; height: 128px; border: 1px solid #262b38; background: #12151cdd; border-radius: 18px; padding: 18px 28px; display: flex; align-items: center; gap: 26px; }
+  .legend h3 { font-size: 15px; text-transform: uppercase; letter-spacing: 1.5px; color: #8d96a8; width: 130px; line-height: 1.3; }
+  .lg { flex: 1; display: flex; gap: 14px; align-items: center; }
+  .lg .ico { width: 54px; height: 54px; border-radius: 14px; flex: none; }
+  .lg .ico svg { width: 28px; height: 28px; }
+  .lg b { font-size: 16px; display: block; }
+  .lg span { font-size: 13px; color: #8d96a8; line-height: 1.35; display: block; margin-top: 3px; }
+  .lines { display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: #a3abbb; width: 220px; }
+  .lines div { display: flex; align-items: center; gap: 10px; }
+
+  svg.overlay { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+  .lbl { position: absolute; transform: translate(-50%, -50%); font-size: 13.5px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: #0d0f14; border: 1.5px solid; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+  .lbl svg { width: 14px; height: 14px; }
+</style>
+</head>
+<body>
+
+<div class="abs title">
+  <h1>System Design &amp; Arquitetura Cloud</h1>
+  <p>API REST Híbrida com Containers e Banco de Dados — PaaS (Render) + DBaaS (Supabase) no Free Tier</p>
+</div>
+<div class="abs badge-top">
+  <div class="pill">Python 3.11</div><div class="pill">Flask + Gunicorn</div><div class="pill">Docker</div><div class="pill">PostgreSQL</div>
+</div>
+
+<!-- CLIENTES -->
+<div class="abs zone z-client">
+  <h2>Clientes</h2>
+  <div class="sub">Consumidores da API pública</div>
+  <div class="row">
+    <div class="item"><div class="ico">{{postman:#FF6C37}}</div>Postman</div>
+    <div class="item"><div class="ico">{{G:monitor:#93c5fd}}</div>Frontend</div>
+    <div class="item"><div class="ico">{{G:phone:#93c5fd}}</div>Mobile</div>
+    <div class="item"><div class="ico">{{G:user:#93c5fd}}</div>Usuários</div>
+  </div>
+  <div class="foot">Requisições REST · <b>Authorization: Bearer &lt;JWT&gt;</b></div>
+</div>
+
+<!-- CI/CD -->
+<div class="abs zone z-cicd">
+  <h2>CI/CD</h2>
+  <div class="sub">Versionamento e esteira de integração contínua</div>
+  <div class="flow">
+    <div class="item"><div class="ico">{{git:#F05032}}</div>Git Push / PR</div>
+    <div class="arrow-r">➜</div>
+    <div class="item"><div class="ico">{{github:#ffffff}}</div>GitHub</div>
+    <div class="arrow-r">➜</div>
+    <div class="item"><div class="ico">{{githubactions:#2088FF}}</div>Actions</div>
+  </div>
+  <div class="steps">
+    <div class="step">{{G:check:#c084fc}} Lint</div>
+    <div class="step">{{G:check:#c084fc}} Testes</div>
+    <div class="step">{{docker:#c084fc}} Docker Build</div>
+  </div>
+  <div class="ok">PEI 1: pipeline planejado · deploy previsto no PEI 2</div>
+</div>
+
+<!-- RENDER -->
+<div class="abs zone z-render">
+  <div class="rhead">{{render:#ffffff}}<h2>Render</h2></div>
+  <div class="sub">Web Service (PaaS) · Computação stateless</div>
+
+  <div class="container">
+    <div class="ctitle">{{docker:#2496ED}} Container Docker <span>Stateless</span></div>
+    <div class="stack">
+      <div class="card"><div class="ico">{{gunicorn:#499848}}</div><b>Gunicorn</b><small>Servidor WSGI<br>workers de produção</small></div>
+      <div class="sep">➜</div>
+      <div class="card"><div class="ico">{{flask:#ffffff}}</div><b>Flask</b><small>API REST<br>rotas CRUD</small></div>
+      <div class="sep">➜</div>
+      <div class="card"><div class="ico">{{python:#FFD43B}}</div><b>Python 3.11</b><small>Runtime da<br>aplicação</small></div>
+    </div>
+    <div class="stack" style="margin-top:12px">
+      <div class="card jwt" style="flex-direction:row; justify-content:flex-start; gap:16px; padding:14px 18px; text-align:left">
+        <div class="ico" style="flex:none">{{jsonwebtokens:#F472B6}}</div>
+        <div><b>Autenticação JWT</b><br><small>Token gerado no login e validado pelo próprio Flask em cada rota protegida — sem Supabase Auth</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="secrets">
+    <div class="ico">{{G:key:#facc15}}</div>
+    <div>
+      <b>Environment Secrets</b>
+      <p>Injetadas no container em runtime — fora do código-fonte</p>
+      <div class="chips"><span class="chip">DATABASE_URL</span><span class="chip">JWT_SECRET_KEY</span></div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <div class="note">{{G:lock:#5eead4}} HTTPS com certificado gerenciado</div>
+    <div class="note">{{G:refresh:#5eead4}} Sem estado local — escala horizontal</div>
+  </div>
+</div>
+
+<!-- SUPABASE -->
+<div class="abs zone z-db">
+  <div class="dbhead">{{supabase:#3FCF8E}}<h2>Supabase</h2></div>
+  <div class="sub">DBaaS · Banco relacional gerenciado</div>
+  <div class="pg">
+    <div class="ico">{{postgresql:#6E9BF0}}</div>
+    <b>PostgreSQL Gerenciado</b>
+    <small>Persistência relacional da API</small>
+  </div>
+  <div class="dbchips">
+    <div class="dbchip">{{G:lock:#fb923c}} TLS obrigatório: <code>sslmode=require</code></div>
+    <div class="dbchip">{{G:db:#fb923c}} Infra, patches e disponibilidade pelo provedor</div>
+    <div class="dbchip off">{{G:x:#8d96a8}} Supabase Auth não utilizado</div>
+  </div>
+</div>
+
+<!-- ARROWS -->
+<svg class="overlay" width="1920" height="1080">
+  <defs>
+    <marker id="mb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#60a5fa"/></marker>
+    <marker id="mp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker>
+    <marker id="mo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fb923c"/></marker>
+  </defs>
+  <path d="M502 300 H616" stroke="#60a5fa" stroke-width="3" fill="none" marker-start="url(#mb)" marker-end="url(#mb)"/>
+  <path d="M502 685 H616" stroke="#c084fc" stroke-width="3" fill="none" marker-end="url(#mp)"/>
+  <path d="M1324 515 H1436" stroke="#fb923c" stroke-width="3" fill="none" marker-start="url(#mo)" marker-end="url(#mo)"/>
+</svg>
+<div class="lbl" style="left:560px; top:262px; color:#93c5fd; border-color:#3b82f6">{{G:lock:#93c5fd}} HTTPS</div>
+<div class="lbl" style="left:560px; top:647px; color:#d8b4fe; border-color:#a855f7">Deploy</div>
+<div class="lbl" style="left:1380px; top:470px; color:#fdba74; border-color:#f97316">{{G:lock:#fdba74}} TCP + TLS</div>
+<div class="lbl" style="left:1380px; top:560px; color:#fdba74; border-color:#f9731688; font-weight:600">Queries SQL</div>
+
+<!-- LEGEND -->
+<div class="abs legend">
+  <h3>Camadas de<br>segurança</h3>
+  <div class="lg"><div class="ico" style="background:#3b82f61a;border-color:#3b82f655">{{G:lock:#60a5fa}}</div><div><b style="color:#93c5fd">HTTPS</b><span>Tráfego cliente → API sempre criptografado</span></div></div>
+  <div class="lg"><div class="ico" style="background:#ec48991a;border-color:#ec489955">{{jsonwebtokens:#F472B6}}</div><div><b style="color:#f9a8d4">JWT</b><span>Autenticação e autorização das rotas no Flask</span></div></div>
+  <div class="lg"><div class="ico" style="background:#f973161a;border-color:#f9731655">{{G:shield:#fb923c}}</div><div><b style="color:#fdba74">SSL/TLS</b><span>Conexão Render → Supabase com sslmode=require</span></div></div>
+  <div class="lg"><div class="ico" style="background:#facc151a;border-color:#facc1555">{{G:key:#facc15}}</div><div><b style="color:#fde68a">Secrets</b><span>Credenciais como variáveis de ambiente</span></div></div>
+</div>
+
+</body>
+</html>

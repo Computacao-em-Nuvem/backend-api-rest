@@ -1,5 +1,4 @@
-version: '3.8'
-
+# Ambiente local de desenvolvimento/testes (não é produção).
 services:
   api:
     build:
@@ -8,22 +7,27 @@ services:
     ports:
       - "${PORT:-8000}:8000"
     environment:
-      - PORT=8000
-      - DATABASE_URL=postgresql://postgres:postgres@db:5432/catalogo_db?sslmode=disable
+      PORT: 8000
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/catalogo_db?sslmode=disable
+      JWT_SECRET_KEY: desenvolvimento-local
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
   db:
     image: postgres:16-alpine
-    restart: always
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: catalogo_db
-    ports:
-      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d catalogo_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     volumes:
       - pgdata:/var/lib/postgresql/data
+    # A porta não é publicada por padrão: a API acessa o banco pela rede interna.
 
 volumes:
   pgdata:
