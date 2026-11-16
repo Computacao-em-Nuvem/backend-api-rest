@@ -1,4 +1,4 @@
-# Dependências planejadas para a implementação PEI 2
+# Dependências da API (Flask + SQLAlchemy + migrações Alembic via Flask-Migrate)
 Flask==3.1.0
 Flask-SQLAlchemy==3.1.1
 Flask-Migrate==4.1.0

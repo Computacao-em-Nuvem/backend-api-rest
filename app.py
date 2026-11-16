@@ -4,7 +4,7 @@ import os
 from flask import Flask, jsonify
 
 from config import config
-from extensions import db
+from extensions import db, migrate
 
 
 def create_app(config_name=None):
@@ -15,6 +15,11 @@ def create_app(config_name=None):
     config[config_name].init_app(app)
 
     db.init_app(app)
+    # compare_type: detecta mudanças de tipo de coluna no autogenerate.
+    migrate.init_app(app, db, compare_type=True)
+
+    # Importa os modelos para registrá-los no metadata (usado pelo Alembic).
+    import models  # noqa: F401
 
     @app.get("/health")
     def health():
