@@ -1,10 +1,9 @@
-"""Application factory da API Flask."""
 import os
 
 from flask import Flask, jsonify
 
 from config import config
-from extensions import db, migrate
+from extensions import db, jwt, migrate
 
 
 def create_app(config_name=None):
@@ -15,12 +14,17 @@ def create_app(config_name=None):
     config[config_name].init_app(app)
 
     db.init_app(app)
-    # compare_type: detecta mudanças de tipo de coluna no autogenerate.
+
     migrate.init_app(app, db, compare_type=True)
+    jwt.init_app(app)
 
     # Importa os modelos para registrá-los no metadata (usado pelo Alembic).
-    import models  # noqa: F401
+    import models
 
+    from routes.auth import auth_bp
+
+    app.register_blueprint(auth_bp)
+    
     @app.get("/health")
     def health():
         return jsonify(status="ok", stage="planning"), 200
