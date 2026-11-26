@@ -13,30 +13,44 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Detect implementation status
-        id: implementation
-        shell: bash
-        run: |
-          if [[ -f requirements.txt && -f app.py ]]; then
-            echo "implemented=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "implemented=false" >> "$GITHUB_OUTPUT"
-            echo "PEI 1: aplicação Flask ainda não foi adicionada; validação estrutural."
-          fi
-
       - name: Set up Python
-        if: steps.implementation.outputs.implemented == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: "pip"
 
       - name: Install dependencies
-        if: steps.implementation.outputs.implemented == 'true'
-        run: pip install -r requirements.txt
+        run: |
+          pip install -r requirements.txt
+          pip install ruff
 
-      - name: Run tests
-        if: steps.implementation.outputs.implemented == 'true'
-        run: pytest -q
+      - name: Run linter (Ruff)
+        run: ruff check .
+
+      - name: Run tests with coverage
+        run: pytest --cov=. --cov-report=term-missing
 
       - name: Build Docker image
         run: docker build --tag pei-api-rest:ci .
+
+      - name: Smoke test container (/health and /apispec_1.json)
+        run: |
+          docker run -d --name api-smoke -p 8000:8000 \
+            -e FLASK_ENV=testing \
+            -e PORT=8000 \
+            -e RUN_MIGRATIONS=false \
+            pei-api-rest:ci
+
+          for i in $(seq 1 15); do
+            if curl -fsS http://localhost:8000/health > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+
+          curl -fsS http://localhost:8000/health | grep -Eq '"status"[[:space:]]*:[[:space:]]*"ok"'
+          curl -fsS http://localhost:8000/apispec_1.json | grep -Eq '"swagger"[[:space:]]*:[[:space:]]*"2\.0"'
+
+      - name: Cleanup smoke container
+        if: always()
+        run: docker rm -f api-smoke || true

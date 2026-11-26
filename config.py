@@ -15,12 +15,19 @@ def _normalize_db_url(url):
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secret-key")
     JWT_SECRET_KEY = os.environ.get("JWT_SECRET_KEY", "dev-secret-key")
-    JWT_ALGORITHM = "HS256" # HMAC-SHA256 é o padrão
+    JWT_ALGORITHM = "HS256"  # HMAC-SHA256 é o padrão
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(
         minutes=int(os.environ.get("JWT_ACCESS_TOKEN_EXPIRES_MINUTES", "60"))
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_DATABASE_URI = _normalize_db_url(os.environ.get("DATABASE_URL"))
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_pre_ping": True,
+    }
+    SWAGGER = {
+        "title": "FSA Hardware & Peripherals — API REST",
+        "uiversion": 3,
+    }
 
     @staticmethod
     def init_app(app):
@@ -29,6 +36,9 @@ class Config:
 
 class DevelopmentConfig(Config):
     DEBUG = True
+    SQLALCHEMY_DATABASE_URI = (
+        _normalize_db_url(os.environ.get("DATABASE_URL")) or "sqlite:///dev.db"
+    )
 
 
 class TestingConfig(Config):
@@ -41,11 +51,20 @@ class TestingConfig(Config):
 
 class ProductionConfig(Config):
     DEBUG = False
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_pre_ping": True,
+        "pool_recycle": 300,
+        "pool_size": int(os.environ.get("DB_POOL_SIZE", "5")),
+        "max_overflow": int(os.environ.get("DB_MAX_OVERFLOW", "2")),
+    }
 
     @staticmethod
     def init_app(app):
-        if not os.environ.get("JWT_SECRET_KEY"): # A chave do JWT precisa vir do secret no Render.
+        # As credenciais sensíveis precisam vir de variáveis de ambiente (secrets) no Render.
+        if not os.environ.get("JWT_SECRET_KEY"):
             raise RuntimeError("JWT_SECRET_KEY não definida no ambiente de produção.")
+        if not os.environ.get("DATABASE_URL"):
+            raise RuntimeError("DATABASE_URL não definida no ambiente de produção.")
 
 
 config = {

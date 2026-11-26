@@ -65,6 +65,13 @@ class Category(db.Model):
     # One-to-Many: uma categoria agrupa vários produtos.
     products: Mapped[list["Product"]] = relationship(back_populates="category")
 
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "name": self.name,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
+
     def __repr__(self) -> str:
         return f"<Category {self.name}>"
 
@@ -89,6 +96,20 @@ class Product(TimestampMixin, db.Model):
     stock_movements: Mapped[list["StockMovement"]] = relationship(back_populates="product")
 
     __table_args__ = (CheckConstraint("price >= 0", name="price_non_negative"),)
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "sku": self.sku,
+            "name": self.name,
+            "price": float(self.price),
+            "category_id": self.category_id,
+            "category_name": self.category.name if self.category else None,
+            "quantity": self.inventory.quantity if self.inventory else 0,
+            "active": self.active,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
+        }
 
     def __repr__(self) -> str:
         return f"<Product {self.sku}>"
@@ -138,3 +159,13 @@ class StockMovement(db.Model):
         CheckConstraint("type IN ('IN', 'OUT')", name="type_valid"),
         CheckConstraint("quantity > 0", name="quantity_positive"),
     )
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "product_id": self.product_id,
+            "user_id": self.user_id,
+            "type": self.type,
+            "quantity": self.quantity,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }

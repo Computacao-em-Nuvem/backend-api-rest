@@ -4,10 +4,16 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    ports:
+      - "${PORT:-8000}:8000"
     environment:
+      FLASK_ENV: ${FLASK_ENV:-development}
       PORT: 8000
-      DATABASE_URL: postgresql://postgres:postgres@db:5432/catalogo_db?sslmode=disable
-      JWT_SECRET_KEY: desenvolvimento-local
+      RUN_MIGRATIONS: "true"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-catalogo_db}?sslmode=disable
+      SECRET_KEY: ${SECRET_KEY:-desenvolvimento-local}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-desenvolvimento-local}
+      JWT_ACCESS_TOKEN_EXPIRES_MINUTES: ${JWT_ACCESS_TOKEN_EXPIRES_MINUTES:-60}
     depends_on:
       db:
         condition: service_healthy
@@ -15,19 +21,18 @@ services:
   db:
     image: postgres:16-alpine
     ports:
-      - "5433:5432"
+      - "${POSTGRES_PORT:-5433}:5432"
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgresc
-      POSTGRES_DB: catalogo_db
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-catalogo_db}
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d catalogo_db"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-catalogo_db}"]
       interval: 5s
       timeout: 5s
       retries: 10
     volumes:
       - pgdata:/var/lib/postgresql/data
-    # A porta não é publicada por padrão: a API acessa o banco pela rede interna.
 
 volumes:
   pgdata:

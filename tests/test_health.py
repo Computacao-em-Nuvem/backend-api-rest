@@ -1,8 +1,44 @@
-from app import app
+import pytest
+
+from config import ProductionConfig
 
 
-def test_health():
-    client = app.test_client()
+def test_health_returns_ok_and_database_status(client):
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.get_json()["status"] == "ok"
+    body = response.get_json()
+    assert body["data"]["status"] == "ok"
+    assert body["data"]["database"] == "ok"
+
+
+def test_swagger_ui_and_openapi_spec_are_available(client):
+    ui_response = client.get("/docs/")
+    assert ui_response.status_code == 200
+
+    spec_response = client.get("/apispec_1.json")
+    assert spec_response.status_code == 200
+    spec = spec_response.get_json()
+    assert spec["swagger"] == "2.0"
+    assert "Bearer" in spec["securityDefinitions"]
+    assert "/api/v1/products" in spec["paths"]
+    assert "/api/v1/categories" in spec["paths"]
+    assert "/api/v1/auth/login" in spec["paths"]
+
+
+def test_unknown_route_returns_standard_error_envelope(client):
+    response = client.get("/api/v1/rota-inexistente")
+    assert response.status_code == 404
+    body = response.get_json()
+    assert body["error"]["code"] == "NOT_FOUND"
+    assert "message" in body["error"]
+
+
+def test_production_config_requires_env_secrets(monkeypatch, app):
+    monkeypatch.delenv("JWT_SECRET_KEY", raising=False)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    with pytest.raises(RuntimeError, match="JWT_SECRET_KEY"):
+        ProductionConfig.init_app(app)
+
+    monkeypatch.setenv("JWT_SECRET_KEY", "prod-secret")
+    with pytest.raises(RuntimeError, match="DATABASE_URL"):
+        ProductionConfig.init_app(app)
