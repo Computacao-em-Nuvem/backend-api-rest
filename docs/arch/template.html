@@ -46,8 +46,8 @@
 
   .flow { display: flex; align-items: center; justify-content: center; gap: 10px; }
   .arrow-r { color: #6b7280; font-size: 22px; }
-  .steps { display: flex; gap: 8px; justify-content: center; margin: 18px 0 14px; }
-  .step { font-size: 13.5px; font-weight: 600; padding: 8px 12px; border-radius: 10px; background: #a855f71f; border: 1px solid #a855f755; color: #e9d5ff; display: flex; align-items: center; gap: 6px; }
+  .steps { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 14px 0 12px; }
+  .step { font-size: 13px; font-weight: 600; padding: 7px 11px; border-radius: 10px; background: #a855f71f; border: 1px solid #a855f755; color: #e9d5ff; display: flex; align-items: center; gap: 6px; }
   .step svg { width: 16px; height: 16px; }
   .ok { text-align: center; font-size: 14.5px; font-weight: 600; color: #86efac; background: #22c55e14; border: 1px solid #22c55e55; border-radius: 10px; padding: 10px; }
 
@@ -140,24 +140,25 @@
     <div class="item"><div class="ico">{{githubactions:#2088FF}}</div>Actions</div>
   </div>
   <div class="steps">
-    <div class="step">{{G:check:#c084fc}} Lint</div>
-    <div class="step">{{G:check:#c084fc}} Testes</div>
+    <div class="step">{{G:check:#c084fc}} Lint (Ruff)</div>
+    <div class="step">{{G:check:#c084fc}} Pytest</div>
     <div class="step">{{docker:#c084fc}} Docker Build</div>
+    <div class="step">{{G:check:#c084fc}} Smoke Test</div>
   </div>
-  <div class="ok">PEI 1: pipeline planejado · deploy previsto no PEI 2</div>
+  <div class="ok">✓ Pipeline aprovado → Build Dockerfile no Render</div>
 </div>
 
 <!-- RENDER -->
 <div class="abs zone z-render">
   <div class="rhead">{{render:#ffffff}}<h2>Render</h2></div>
-  <div class="sub">Web Service (PaaS) · Computação stateless</div>
+  <div class="sub">Web Service (PaaS independente) · Registry interno · Stateless</div>
 
   <div class="container">
     <div class="ctitle">{{docker:#2496ED}} Container Docker <span>Stateless</span></div>
     <div class="stack">
       <div class="card"><div class="ico">{{gunicorn:#499848}}</div><b>Gunicorn</b><small>Servidor WSGI<br>workers de produção</small></div>
       <div class="sep">➜</div>
-      <div class="card"><div class="ico">{{flask:#ffffff}}</div><b>Flask</b><small>API REST<br>rotas CRUD</small></div>
+      <div class="card"><div class="ico">{{flask:#ffffff}}</div><b>Flask</b><small>API REST (/api/v1)<br>+ Swagger (/docs/)</small></div>
       <div class="sep">➜</div>
       <div class="card"><div class="ico">{{python:#FFD43B}}</div><b>Python 3.11</b><small>Runtime da<br>aplicação</small></div>
     </div>
@@ -174,12 +175,12 @@
     <div>
       <b>Environment Secrets</b>
       <p>Injetadas no container em runtime — fora do código-fonte</p>
-      <div class="chips"><span class="chip">DATABASE_URL</span><span class="chip">JWT_SECRET_KEY</span></div>
+      <div class="chips"><span class="chip">DATABASE_URL</span><span class="chip">JWT_SECRET_KEY</span><span class="chip">SECRET_KEY</span></div>
     </div>
   </div>
 
   <div class="notes">
-    <div class="note">{{G:lock:#5eead4}} HTTPS com certificado gerenciado</div>
+    <div class="note">{{G:lock:#5eead4}} DNS *.onrender.com + HTTPS Let's Encrypt</div>
     <div class="note">{{G:refresh:#5eead4}} Sem estado local — escala horizontal</div>
   </div>
 </div>
@@ -187,7 +188,7 @@
 <!-- SUPABASE -->
 <div class="abs zone z-db">
   <div class="dbhead">{{supabase:#3FCF8E}}<h2>Supabase</h2></div>
-  <div class="sub">DBaaS · Banco relacional gerenciado</div>
+  <div class="sub">DBaaS · PostgreSQL Gerenciado</div>
   <div class="pg">
     <div class="ico">{{postgresql:#6E9BF0}}</div>
     <b>PostgreSQL Gerenciado</b>
@@ -195,8 +196,8 @@
   </div>
   <div class="dbchips">
     <div class="dbchip">{{G:lock:#fb923c}} TLS obrigatório: <code>sslmode=require</code></div>
-    <div class="dbchip">{{G:db:#fb923c}} Infra, patches e disponibilidade pelo provedor</div>
-    <div class="dbchip off">{{G:x:#8d96a8}} Supabase Auth não utilizado</div>
+    <div class="dbchip">{{G:db:#fb923c}} Transações ACID + Lock (FOR UPDATE)</div>
+    <div class="dbchip off">{{G:x:#8d96a8}} Acesso exclusivo via API (sem anon key)</div>
   </div>
 </div>
 
@@ -211,7 +212,7 @@
   <path d="M502 685 H616" stroke="#c084fc" stroke-width="3" fill="none" marker-end="url(#mp)"/>
   <path d="M1324 515 H1436" stroke="#fb923c" stroke-width="3" fill="none" marker-start="url(#mo)" marker-end="url(#mo)"/>
 </svg>
-<div class="lbl" style="left:560px; top:262px; color:#93c5fd; border-color:#3b82f6">{{G:lock:#93c5fd}} HTTPS</div>
+<div class="lbl" style="left:560px; top:262px; color:#93c5fd; border-color:#3b82f6">{{G:lock:#93c5fd}} DNS + HTTPS (TLS)</div>
 <div class="lbl" style="left:560px; top:647px; color:#d8b4fe; border-color:#a855f7">Deploy</div>
 <div class="lbl" style="left:1380px; top:470px; color:#fdba74; border-color:#f97316">{{G:lock:#fdba74}} TCP + TLS</div>
 <div class="lbl" style="left:1380px; top:560px; color:#fdba74; border-color:#f9731688; font-weight:600">Queries SQL</div>

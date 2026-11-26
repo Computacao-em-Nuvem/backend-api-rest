@@ -65,3 +65,11 @@ $RECYCLE.BIN/
 .AppleDouble
 .LSOverride
 *~
+.venv/
+instance/
+*.db
+*.sqlite3
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
