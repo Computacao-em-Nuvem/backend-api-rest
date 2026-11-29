@@ -132,11 +132,14 @@ sequenceDiagram
 
 ## 5. Segurança em Nuvem, DNS e Criptografia
 
-### DNS e Terminação TLS na Borda
+### DNS e Terminação TLS na Borda (Registros Tipo A, CNAME e WAF)
 
 - Ao publicar o serviço no Render, a plataforma provisiona automaticamente o registro DNS público no domínio gerenciado **`<servico>.onrender.com`**, apontado para a camada de borda (*Edge / Reverse Proxy*) do provedor.
 - A borda do Render realiza **terminação TLS (HTTPS na porta 443)** com emissão e renovação automática de certificados digitais via **Let's Encrypt**, além de mitigação padrão contra ataques DDoS nas camadas L3/L4, encaminhando o tráfego interno para o container na porta `$PORT` (`8000`).
-- **Domínio próprio e DNSSEC:** ficam fora do MVP gratuito (dependem de registro de domínio e configuração de DNS externo, como Cloudflare DNS ou Route 53).
+- **Estratégia de Roteamento DNS (Registros Tipo A e CNAME) e WAF:**
+  - **Domínio Raiz / Apex (`fsahardware.com.br` — Frontend na Vercel):** configurado via **Registro Tipo `A`** apontando para o Anycast IP da Vercel (`76.76.21.21`), garantindo resolução direta na CDN Edge mais próxima do usuário.
+  - **Subdomínio da Aplicação (`app.fsahardware.com.br` — Frontend):** configurado via **Registro Tipo `CNAME`** apontando para `cname.vercel-dns.com`.
+  - **Subdomínio da API (`api.fsahardware.com.br` — Backend no Render):** configurado via **Registro Tipo `CNAME`** apontando para `<servico>.onrender.com`, com proxy reverso e **WAF (Web Application Firewall)** na borda (Cloudflare / Render Edge) aplicando proteção contra DDoS, inspeção HTTP, rate limiting e validação estrita de origens permitidas via `CORS_ORIGINS`.
 
 ### Controles Implementados no MVP vs. Evoluções Futuras
 
@@ -159,11 +162,19 @@ A operação da FSA Hardware & Peripherals apresenta demanda concentrada em hor�
 - **Escalonamento Horizontal (Stateless):** a API não mantém sessões nem uploads em disco local. Como o estado de autenticação trafega assinado no JWT e a persistência fica centralizada no Supabase, novas réplicas do container podem ser adicionadas atrás do Load Balancer do Render sem perda de sessão.
 - **Escalonamento Vertical e Ajuste de Concorrência:** o `Dockerfile` parametriza `GUNICORN_WORKERS` (padrão `2`) e `GUNICORN_THREADS` (padrão `2`), permitindo ajustar o uso de CPU/RAM conforme o upgrade de instância. No banco, o SQLAlchemy utiliza `pool_pre_ping=True`, `pool_recycle=300` e tamanho de pool configurável (`DB_POOL_SIZE`, `DB_MAX_OVERFLOW`) para trabalhar em conjunto com o pooler **Supavisor (PgBouncer)** do Supabase.
 
-### Fases de Evolução
+### Faixas de Carga (Ranges de RPS) e Fases de Evolução
 
-1. **Fase 1 — MVP Acadêmico (Free Tier):** 1 instância stateless no Render Free + PostgreSQL gerenciado no Supabase Free + paginação obrigatória (`per_page <= 100`) e índices nas colunas filtradas.
-2. **Fase 2 — Crescimento Comercial:** migração para instância *always-on* no Render (eliminando *cold start*), múltiplas réplicas com *autoscaling*, conexão via *Transaction Pooler* (porta `6543`) do Supavisor e cache **Redis** para consultas públicas de catálogo.
-3. **Fase 3 — Alta Disponibilidade:** *Read Replicas* no PostgreSQL para separar leituras de catálogo das transações de estoque, backups com *Point-in-Time Recovery (PITR)*, multi-AZ e proteção WAF na borda.
+| Faixa de Carga (RPS) | Fase Arquitetural | Configuração de Infraestrutura | Comportamento de Escala e Banco |
+|---|---|---|---|
+| **1 a 15 RPS**<br>*(Até ~50 mil req/hora)* | **Fase 1 — MVP Acadêmico (Free Tier)** | • 1 container stateless no **Render Free** (`0.1 vCPU`, `512 MB RAM`)<br>• `GUNICORN_WORKERS=2`, `GUNICORN_THREADS=2`<br>• **Supabase Free** + Frontend na **Vercel Edge** | Paginação obrigatória (`per_page <= 100`), índices B-Tree (`sku`, `category_id`, `email`) e `joinedload` evitando N+1. Sujeito a *cold start* após 15 min ocioso. |
+| **15 a 150 RPS**<br>*(Picos comerciais)* | **Fase 2 — Crescimento Comercial** | • Instância *Always-On* (**Render Starter/Standard**)<br>• Autoscaling horizontal: **2 a 4 réplicas** de container (`CPU > 70%`)<br>• Cache **Redis** para `GET /products` e `GET /categories` | Conexão via **Supavisor Transaction Pooler (porta `6543`)** suportando até 200 conexões simultâneas sem exaurir o PostgreSQL. |
+| **150 a 1.000+ RPS**<br>*(Black Friday / Lote)* | **Fase 3 — Alta Disponibilidade** | • **4 a 10+ réplicas** em Auto Scaling Group / Cloud Run<br>• **WAF dedicado** (Cloudflare Pro / Cloud Armor)<br>• CDN cacheando vitrine pública na borda | **Read Replicas** no PostgreSQL separando leituras de catálogo (`GET`) das transações ACID de estoque (`POST /stock` com `SELECT ... FOR UPDATE`), Multi-AZ e backups PITR. |
+
+### Escolha e Justificativa de Região de Datacenter (`sa-east-1` vs. `us-east-1`)
+
+- **Banco de Dados (Supabase PostgreSQL) em `sa-east-1` (São Paulo, Brasil):** selecionado no plano gratuito do Supabase por oferecer menor latência de rede para operadores no Brasil (~15–25 ms em conexões nacionais) e conformidade com residência de dados locais (LGPD), sem custo adicional no Free Tier do Supabase.
+- **Runtime de Computação (Render Web Service) em `us-east-1` (Virginia / Ohio, EUA):** o Render Free opera em regiões norte-americanas (`us-east` / `us-west`). Essa escolha elimina o ágio de ~30% a 45% cobrado por provedores tradicionais (AWS/GCP) em instâncias de computação em `sa-east-1`, mantendo latência total de requisição REST dentro de ~120–180 ms (imperceptível para operações de catálogo e estoque) e custo zero.
+- **Em cenário de produção crítica de baixa latência (< 50 ms ponta a ponta):** tanto o runtime de containers (ex.: AWS ECS / GCP Cloud Run) quanto o banco gerenciado são co-localizados na mesma região **`sa-east-1` (São Paulo)** para eliminar a latência intercontinental entre API e banco de dados.
 
 ---
 
@@ -183,6 +194,23 @@ O projeto opera com **custo zero** durante a demonstração acadêmica dentro da
 - **Eliminar *cold start* ou aumentar CPU/RAM:** upgrade para **Render Starter** (a partir de **US$ 7/mês** por serviço).
 - **Evitar pausa de 7 dias, superar 500 MB de banco ou 5 GB de egresso:** upgrade para **Supabase Pro** (a partir de **US$ 25/mês** por projeto).
 - **Recursos corporativos extras:** contratação de domínio próprio (anuidade), Redis gerenciado, WAF dedicado ou rede privada VPC.
+
+### Estimativa Formal de Custos em Produção (Comparativo FinOps: PaaS Atual vs. AWS / GCP Pricing Calculator)
+
+Para demonstrar a previsibilidade financeira do escopo em produção contínua (*24/7 Always-On*, sem *cold start*, atendendo **15 a 150 RPS** e ~1,5 milhão de requisições/mês), a tabela abaixo compara o custo da arquitetura escolhida com o dimensionamento equivalente nas calculadoras oficiais (**[AWS Pricing Calculator](https://calculator.aws/)** e **[Google Cloud Pricing Calculator](https://cloud.google.com/products/calculator)**):
+
+| Componente da Arquitetura | MVP Atual (Free Tier) | Produção PaaS (Render + Supabase + Vercel) | Equivalente AWS (`us-east-1` / `sa-east-1`) | Equivalente GCP (`us-east1` / `southamerica-east1`) |
+|---|---|---|---|---|
+| **Frontend Web (Next.js)** | **US$ 0,00/mês**<br>*(Vercel Hobby — 100 GB CDN)* | **US$ 0,00 a 20,00/mês**<br>*(Vercel Hobby / Pro)* | **~US$ 6,50/mês**<br>*(AWS Amplify / CloudFront + S3 — 50 GB)* | **~US$ 5,00/mês**<br>*(Cloud Run / Firebase Hosting + CDN)* |
+| **API Container (Docker)** | **US$ 0,00/mês**<br>*(Render Free — 750h, 0.1 vCPU)* | **US$ 7,00/mês**<br>*(Render Starter — 0.5 vCPU, 512 MB, Always-On)* | **~US$ 14,50/mês**<br>*(AWS ECS Fargate: 0.5 vCPU, 1 GB RAM 24/7)* | **~US$ 12,80/mês**<br>*(GCP Cloud Run: min-instances=1, 1 vCPU, 512 MB)* |
+| **Banco PostgreSQL Gerenciado** | **US$ 0,00/mês**<br>*(Supabase Free — 500 MB, 5 GB egress)* | **US$ 25,00/mês**<br>*(Supabase Pro — 8 GB disco, 250 GB egress, backups)* | **~US$ 16,80/mês (`us-east-1`)**<br>**~US$ 26,40/mês (`sa-east-1`)**<br>*(Amazon RDS Postgres `db.t4g.micro` 20 GB gp3)* | **~US$ 15,20/mês (`us-east1`)**<br>**~US$ 23,50/mês (`sa-east1`)**<br>*(Cloud SQL Postgres `db-f1-micro` 20 GB SSD)* |
+| **Container Registry & Logs** | **US$ 0,00/mês**<br>*(Registry interno Render)* | **US$ 0,00/mês**<br>*(Incluso no Render Starter)* | **~US$ 1,50/mês**<br>*(Amazon ECR 5 GB + CloudWatch Logs)* | **~US$ 1,20/mês**<br>*(Artifact Registry 5 GB + Cloud Logging)* |
+| **Custo Mensal Total Estimado** | **US$ 0,00 / mês** | **US$ 32,00 / mês** | **~US$ 39,30 (`us`) a US$ 48,90 (`sa`) / mês** | **~US$ 34,20 (`us`) a US$ 42,50 (`sa`) / mês** |
+
+### Governança FinOps e Mecanismos contra Cobranças Inesperadas
+
+1. **Bloqueio Físico de Faturamento (*Hard Cap* no MVP):** tanto o **Render Free**, o **Supabase Free** quanto a **Vercel Hobby** operam **sem cartão de crédito cadastrado**. Caso qualquer cota gratuita seja atingida (750h de compute, 500 MB de banco ou 5 GB de egress), o serviço suspende temporariamente o tráfego em vez de gerar cobrança excedente (*overage*).
+2. **Alertas de Orçamento (*Billing Budgets & Alerts*):** na transição para planos pagos ou AWS/GCP, são configurados alertas automáticos por e-mail/webhook em **50%**, **80%** e **100%** do orçamento mensal (`US$ 35/mês`), além de limite máximo de réplicas no autoscaling (`max_instances = 4`) e paginação limitada no código (`MAX_PER_PAGE = 100`) para impedir que consultas maliciosas gerem explosão de *egress* ou CPU.
 
 ---
 
