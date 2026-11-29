@@ -1,7 +1,7 @@
 import os
 
 from flasgger import Swagger
-from flask import Flask
+from flask import Flask, make_response, request
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.exceptions import HTTPException
@@ -44,6 +44,33 @@ SWAGGER_TEMPLATE = {
         }
     },
 }
+
+
+def _configure_cors(app: Flask) -> None:
+    @app.before_request
+    def _handle_preflight():
+        if request.method == "OPTIONS":
+            return make_response("", 204)
+        return None
+
+    @app.after_request
+    def _add_cors_headers(response):
+        allowed_origins = app.config.get("CORS_ORIGINS", ["*"])
+        request_origin = request.headers.get("Origin")
+
+        if "*" in allowed_origins:
+            response.headers["Access-Control-Allow-Origin"] = "*"
+        elif request_origin and request_origin in allowed_origins:
+            response.headers["Access-Control-Allow-Origin"] = request_origin
+            response.headers["Vary"] = "Origin"
+
+        response.headers["Access-Control-Allow-Methods"] = (
+            "GET, POST, PUT, DELETE, OPTIONS"
+        )
+        response.headers["Access-Control-Allow-Headers"] = (
+            "Content-Type, Authorization"
+        )
+        return response
 
 
 def _register_error_handlers(app: Flask) -> None:
@@ -91,6 +118,7 @@ def create_app(config_name=None):
     app.register_blueprint(auth_bp)
     app.register_blueprint(categories_bp)
     app.register_blueprint(products_bp)
+    _configure_cors(app)
     _register_error_handlers(app)
 
     @app.get("/health")

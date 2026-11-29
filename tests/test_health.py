@@ -42,3 +42,15 @@ def test_production_config_requires_env_secrets(monkeypatch, app):
     monkeypatch.setenv("JWT_SECRET_KEY", "prod-secret")
     with pytest.raises(RuntimeError, match="DATABASE_URL"):
         ProductionConfig.init_app(app)
+
+
+def test_cors_headers_and_preflight_options(client):
+    preflight = client.options(
+        "/api/v1/products",
+        headers={"Origin": "http://localhost:3000"},
+    )
+    assert preflight.status_code == 204
+    assert preflight.headers.get("Access-Control-Allow-Origin") == "*"
+    assert "Authorization" in preflight.headers.get("Access-Control-Allow-Headers", "")
+    assert "POST" in preflight.headers.get("Access-Control-Allow-Methods", "")
+

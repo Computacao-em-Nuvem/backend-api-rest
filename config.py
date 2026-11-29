@@ -24,6 +24,11 @@ class Config:
     SQLALCHEMY_ENGINE_OPTIONS = {
         "pool_pre_ping": True,
     }
+    CORS_ORIGINS = [
+        origin.strip()
+        for origin in os.environ.get("CORS_ORIGINS", "*").split(",")
+        if origin.strip()
+    ]
     SWAGGER = {
         "title": "FSA Hardware & Peripherals — API REST",
         "uiversion": 3,
