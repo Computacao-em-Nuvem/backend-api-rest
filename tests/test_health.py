@@ -49,7 +49,7 @@ def test_cors_headers_and_preflight_options(client):
         "/api/v1/products",
         headers={"Origin": "http://localhost:3000"},
     )
-    assert preflight.status_code == 204
+    assert preflight.status_code == 200
     assert preflight.headers.get("Access-Control-Allow-Origin") == "*"
     assert "Authorization" in preflight.headers.get("Access-Control-Allow-Headers", "")
     assert "POST" in preflight.headers.get("Access-Control-Allow-Methods", "")

@@ -50,7 +50,7 @@ def _configure_cors(app: Flask) -> None:
     @app.before_request
     def _handle_preflight():
         if request.method == "OPTIONS":
-            return make_response("", 204)
+            return make_response("", 200)
         return None
 
     @app.after_request
