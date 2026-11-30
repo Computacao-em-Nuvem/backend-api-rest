@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fluxo Transacional de Movimentação de Estoque</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 948px; }
+  body {
+    background: #0d0f14;
+    background-image: radial-gradient(#ffffff0d 1px, transparent 1px);
+    background-size: 22px 22px;
+    font-family: Inter, "Segoe UI", sans-serif;
+    color: #e6e8ee;
+    position: relative;
+    overflow: hidden;
+  }
+  .abs { position: absolute; }
+  code {
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 0.92em;
+  }
+
+  /* Header */
+  .title { left: 60px; top: 32px; }
+  .title h1 { font-size: 36px; font-weight: 800; letter-spacing: -0.5px; color: #f8fafc; }
+  .title p { margin-top: 6px; font-size: 17px; color: #9aa3b5; }
+  .badge-top { right: 60px; top: 42px; display: flex; gap: 10px; }
+  .pill {
+    font-size: 13.5px; font-weight: 600; padding: 7px 14px; border-radius: 999px;
+    border: 1px solid #2c3242; background: #161a23; color: #c5cbd8;
+  }
+  .pill.hl { border-color: #f9731666; background: #f9731618; color: #fdba74; }
+
+  /* Row 1: Pipeline Step Cards (1, 2, 3) */
+  .pstep {
+    top: 126px; width: 560px; height: 230px;
+    border-radius: 20px; border: 2px solid;
+    padding: 18px 22px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .phead { display: flex; align-items: center; gap: 14px; }
+  .snum {
+    width: 34px; height: 34px; border-radius: 10px; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 16px; font-weight: 800; color: #fff;
+  }
+  .phead-text { flex: 1; }
+  .phead-text b { font-size: 19px; font-weight: 700; display: block; line-height: 1.2; }
+  .phead-text small { font-size: 13px; color: #94a3b8; display: block; margin-top: 3px; }
+  .picons { display: flex; gap: 8px; flex: none; }
+  .ico-sm {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: #ffffff0d; border: 1px solid #ffffff16;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ico-sm svg { width: 24px; height: 24px; }
+
+  .plist { display: flex; flex-direction: column; gap: 8px; }
+  .pitem {
+    padding: 9px 13px; border-radius: 11px;
+    background: #090c11cc; border: 1px solid #ffffff14;
+    font-size: 13.5px; color: #dce2ee; line-height: 1.35;
+    display: flex; align-items: center; gap: 9px;
+  }
+  .pitem .dot { width: 7px; height: 7px; border-radius: 999px; flex: none; }
+
+  .s1 { left: 60px;   border-color: #3b82f6; background: #0f1a2e; box-shadow: 0 0 36px #3b82f622; }
+  .s1 .snum { background: #2563eb; }
+  .s1 .phead-text b { color: #93c5fd; }
+  .s1 .dot { background: #60a5fa; }
+  .s1 code { color: #bfdbfe; }
+
+  .s2 { left: 680px;  border-color: #2dd4bf; background: #0d1f1d; box-shadow: 0 0 36px #2dd4bf22; }
+  .s2 .snum { background: #0d9488; }
+  .s2 .phead-text b { color: #5eead4; }
+  .s2 .dot { background: #2dd4bf; }
+  .s2 code { color: #99f6e4; }
+
+  .s3 { left: 1300px; border-color: #f97316; background: #22150c; box-shadow: 0 0 36px #f9731622; }
+  .s3 .snum { background: #ea580c; }
+  .s3 .phead-text b { color: #fdba74; }
+  .s3 .dot { background: #fb923c; }
+  .s3 code { color: #fed7aa; }
+
+  /* Row 2: Decision Node (Step 4) */
+  .decision {
+    left: 650px; top: 422px; width: 620px; height: 88px;
+    border-radius: 18px; border: 2px solid #a855f7;
+    background: #1a1229; box-shadow: 0 0 38px #a855f728;
+    padding: 0 24px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .dec-left { display: flex; align-items: center; gap: 14px; }
+  .decision .snum { background: #9333ea; }
+  .dec-title b { font-size: 18px; color: #e9d5ff; display: block; }
+  .dec-title small { font-size: 13px; color: #a78bfa; display: block; margin-top: 2px; }
+  .dec-expr {
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 16px; font-weight: 700; color: #f3e8ff;
+    padding: 9px 16px; border-radius: 11px;
+    background: #0d0f14; border: 1.5px solid #a855f777;
+  }
+
+  /* Branch condition badges (placed in open space above branch lines) */
+  .cond {
+    position: absolute; transform: translate(-50%, -50%);
+    font-size: 13px; font-weight: 700; padding: 5px 13px; border-radius: 999px;
+    border: 1.5px solid; white-space: nowrap; display: flex; align-items: center; gap: 6px;
+  }
+  .cond-err { left: 564px; top: 438px; background: #220e13; border-color: #ef444499; color: #fecaca; }
+  .cond-ok  { left: 1356px; top: 438px; background: #0c2116; border-color: #22c55e99; color: #bbf7d0; }
+
+  /* Row 3: Two Symmetric Outcome Cards (50% / 50%) */
+  .outcome {
+    top: 564px; width: 876px; height: 342px;
+    border-radius: 22px; border: 2px solid;
+    padding: 20px 24px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .out-err { left: 60px;  border-color: #ef4444; background: #190d12; box-shadow: 0 0 42px #ef444420; }
+  .out-ok  { left: 984px; border-color: #22c55e; background: #0c1d15; box-shadow: 0 0 42px #22c55e20; }
+
+  .ohead { display: flex; align-items: center; justify-content: space-between; }
+  .ohead-left { display: flex; align-items: center; gap: 12px; }
+  .oico {
+    width: 44px; height: 44px; border-radius: 12px; flex: none;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .oico svg { width: 24px; height: 24px; }
+  .out-err .oico { background: #ef444424; border: 1px solid #ef444466; }
+  .out-ok .oico  { background: #22c55e24; border: 1px solid #22c55e66; }
+  .ohead b { font-size: 20px; font-weight: 700; display: block; }
+  .out-err .ohead b { color: #fca5a5; }
+  .out-ok .ohead b  { color: #86efac; }
+  .ohead small { font-size: 13px; color: #9ca3af; display: block; margin-top: 2px; }
+
+  .status-pill {
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 13.5px; font-weight: 700; padding: 7px 14px; border-radius: 999px; border: 1.5px solid;
+  }
+  .out-err .status-pill { background: #ef444420; border-color: #ef444488; color: #fecaca; }
+  .out-ok .status-pill  { background: #22c55e20; border-color: #22c55e88; color: #bbf7d0; }
+
+  /* Inner pipeline mini-cards (same style as system-design.png) */
+  .ostack { display: flex; align-items: stretch; gap: 8px; height: 174px; }
+  .ocard {
+    flex: 1; border-radius: 14px; padding: 14px 12px;
+    background: #0b0e14d9; border: 1px solid #ffffff18;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 9px; text-align: center;
+  }
+  .ocard .cico {
+    width: 46px; height: 46px; border-radius: 13px; flex: none;
+    background: #ffffff0a; border: 1px solid #ffffff16;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ocard .cico svg { width: 25px; height: 25px; }
+  .ocard b { font-size: 14.5px; color: #f1f5f9; line-height: 1.2; }
+  .ocard span { font-size: 12.5px; color: #9aa3b5; line-height: 1.38; }
+  .out-err .ocard code { color: #fca5a5; font-size: 11.8px; }
+  .out-ok .ocard code  { color: #86efac; font-size: 11.8px; }
+
+  .osep { display: flex; align-items: center; font-size: 18px; flex: none; }
+  .out-err .osep { color: #f87171; }
+  .out-ok .osep  { color: #4ade80; }
+
+  .ofoot {
+    padding: 9px 14px; border-radius: 11px; font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; gap: 9px;
+  }
+  .ofoot svg { width: 16px; height: 16px; flex: none; }
+  .out-err .ofoot { background: #ef444416; border: 1px solid #ef444444; color: #fecaca; }
+  .out-ok .ofoot  { background: #22c55e16; border: 1px solid #22c55e44; color: #bbf7d0; }
+
+  svg.overlay { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="abs title">
+  <h1>Fluxo Transacional de Movimentação de Estoque</h1>
+  <p>Pipeline de validação e controle de concorrência ACID em <code>POST /api/v1/products/&lt;id&gt;/stock</code></p>
+</div>
+<div class="abs badge-top">
+  <div class="pill">HTTPS (TLS)</div>
+  <div class="pill">JWT HS256</div>
+  <div class="pill hl">PostgreSQL · SELECT ... FOR UPDATE</div>
+</div>
+
+<!-- STEP 1 -->
+<div class="abs pstep s1">
+  <div class="phead">
+    <div class="snum">1</div>
+    <div class="phead-text">
+      <b>Cliente → Render Edge</b>
+      <small>Requisição REST sobre HTTPS (TLS 443)</small>
+    </div>
+    <div class="picons">
+      <div class="ico-sm">{{postman:#FF6C37}}</div>
+      <div class="ico-sm">{{render:#ffffff}}</div>
+    </div>
+  </div>
+  <div class="plist">
+    <div class="pitem"><span class="dot"></span><span>Rota: <code>POST /api/v1/products/&lt;id&gt;/stock</code></span></div>
+    <div class="pitem"><span class="dot"></span><span>Header: <code>Authorization: Bearer &lt;JWT&gt;</code></span></div>
+    <div class="pitem"><span class="dot"></span><span>Payload: <code>{"type": "OUT", "quantity": N}</code></span></div>
+  </div>
+</div>
+
+<!-- STEP 2 -->
+<div class="abs pstep s2">
+  <div class="phead">
+    <div class="snum">2</div>
+    <div class="phead-text">
+      <b>API Flask (Gunicorn)</b>
+      <small>Autenticação e regras de negócio</small>
+    </div>
+    <div class="picons">
+      <div class="ico-sm">{{flask:#ffffff}}</div>
+      <div class="ico-sm">{{jsonwebtokens:#F472B6}}</div>
+    </div>
+  </div>
+  <div class="plist">
+    <div class="pitem"><span class="dot"></span><span>Valida assinatura e expiração do token <code>JWT (HS256)</code></span></div>
+    <div class="pitem"><span class="dot"></span><span>Valida payload: <code>type ∈ {"IN","OUT"}</code> e <code>N &gt; 0</code></span></div>
+    <div class="pitem"><span class="dot"></span><span>Confirma que o produto <code>&lt;id&gt;</code> existe e está ativo</span></div>
+  </div>
+</div>
+
+<!-- STEP 3 -->
+<div class="abs pstep s3">
+  <div class="phead">
+    <div class="snum">3</div>
+    <div class="phead-text">
+      <b>Supabase PostgreSQL</b>
+      <small>Transação ACID e bloqueio pessimista</small>
+    </div>
+    <div class="picons">
+      <div class="ico-sm">{{supabase:#3FCF8E}}</div>
+      <div class="ico-sm">{{postgresql:#6E9BF0}}</div>
+    </div>
+  </div>
+  <div class="plist">
+    <div class="pitem"><span class="dot"></span><span>Abre transação via conexão segura (<code>sslmode=require</code>)</span></div>
+    <div class="pitem"><span class="dot"></span><span>Executa <code>SELECT ... FROM inventory FOR UPDATE</code></span></div>
+    <div class="pitem"><span class="dot"></span><span>Bloqueia a linha de <code>&lt;id&gt;</code> e obtém o <code>saldo</code> atual</span></div>
+  </div>
+</div>
+
+<!-- STEP 4: DECISION -->
+<div class="abs decision">
+  <div class="dec-left">
+    <div class="snum">4</div>
+    <div class="dec-title">
+      <b>Decisão de Disponibilidade</b>
+      <small>Avaliada com o lock exclusivo ativo na transação</small>
+    </div>
+  </div>
+  <div class="dec-expr">saldo atual &gt;= N ?</div>
+</div>
+
+<!-- BRANCH LABELS -->
+<div class="cond cond-err"><code>saldo &lt; N</code> · Insuficiente</div>
+<div class="cond cond-ok"><code>saldo &gt;= N</code> · Suficiente</div>
+
+<!-- LEFT OUTCOME: ERROR (50%) -->
+<div class="abs outcome out-err">
+  <div class="ohead">
+    <div class="ohead-left">
+      <div class="oico">{{G:x:#f87171}}</div>
+      <div>
+        <b>Saldo Insuficiente</b>
+        <small>Saída maior que o saldo disponível (<code>saldo &lt; N</code>)</small>
+      </div>
+    </div>
+    <div class="status-pill">409 Conflict</div>
+  </div>
+
+  <div class="ostack">
+    <div class="ocard">
+      <div class="cico">{{G:shield:#f87171}}</div>
+      <b>Rejeita Baixa</b>
+      <span>Impede estoque negativo (<i>overselling</i>) na regra de domínio</span>
+    </div>
+    <div class="osep">➜</div>
+    <div class="ocard">
+      <div class="cico">{{postgresql:#f87171}}</div>
+      <b>ROLLBACK</b>
+      <span>Encerra a transação e <b>libera o lock</b> da linha em <code>inventory</code></span>
+    </div>
+    <div class="osep">➜</div>
+    <div class="ocard">
+      <div class="cico">{{postman:#f87171}}</div>
+      <b>Retorno ao Cliente</b>
+      <span>HTTP <code>409 Conflict</code> com código <code>INSUFFICIENT_STOCK</code></span>
+    </div>
+  </div>
+
+  <div class="ofoot">
+    {{G:lock:#fca5a5}}
+    <span>Saldo permanece inalterado no banco · Nenhum registro gravado em <code>stock_movements</code></span>
+  </div>
+</div>
+
+<!-- RIGHT OUTCOME: SUCCESS (50%) -->
+<div class="abs outcome out-ok">
+  <div class="ohead">
+    <div class="ohead-left">
+      <div class="oico">{{G:check:#4ade80}}</div>
+      <div>
+        <b>Saldo Suficiente</b>
+        <small>Quantidade disponível atende à requisição (<code>saldo &gt;= N</code>)</small>
+      </div>
+    </div>
+    <div class="status-pill">201 Created</div>
+  </div>
+
+  <div class="ostack">
+    <div class="ocard">
+      <div class="cico">{{G:db:#4ade80}}</div>
+      <b>UPDATE inventory</b>
+      <span>Atualiza saldo do produto para <code>saldo - N</code></span>
+    </div>
+    <div class="osep">➜</div>
+    <div class="ocard">
+      <div class="cico">{{G:user:#4ade80}}</div>
+      <b>INSERT Auditoria</b>
+      <span>Registra em <code>stock_movements</code> com <code>user_id</code> e <code>N</code></span>
+    </div>
+    <div class="osep">➜</div>
+    <div class="ocard">
+      <div class="cico">{{postgresql:#4ade80}}</div>
+      <b>COMMIT</b>
+      <span>Confirma transação ACID e libera o lock da linha</span>
+    </div>
+    <div class="osep">➜</div>
+    <div class="ocard">
+      <div class="cico">{{postman:#4ade80}}</div>
+      <b>Retorno ao Cliente</b>
+      <span>HTTP <code>201 Created</code> com novo <code>saldo</code> e movimentação</span>
+    </div>
+  </div>
+
+  <div class="ofoot">
+    {{G:check:#86efac}}
+    <span>Atualização de saldo e trilha de auditoria persistidas atomicamente na mesma transação</span>
+  </div>
+</div>
+
+<!-- EXACT BORDER-TO-BORDER SVG ARROWS -->
+<svg class="overlay" width="1920" height="948">
+  <defs>
+    <marker id="ar-blue"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#60a5fa"/></marker>
+    <marker id="ar-teal"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2dd4bf"/></marker>
+    <marker id="ar-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fb923c"/></marker>
+    <marker id="ar-red"   viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker>
+    <marker id="ar-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4ade80"/></marker>
+  </defs>
+
+  <!-- Step 1 (x=620) -> Step 2 (x=680) at y=241 -->
+  <path d="M 620 241 H 674" stroke="#60a5fa" stroke-width="3.5" fill="none" marker-end="url(#ar-blue)"/>
+
+  <!-- Step 2 (x=1240) -> Step 3 (x=1300) at y=241 -->
+  <path d="M 1240 241 H 1294" stroke="#2dd4bf" stroke-width="3.5" fill="none" marker-end="url(#ar-teal)"/>
+
+  <!-- Step 3 bottom (1580, 356) -> Step 4 top (960, 422) -->
+  <path d="M 1580 356 V 377 Q 1580 389 1568 389 H 972 Q 960 389 960 401 V 416" stroke="#fb923c" stroke-width="3.5" fill="none" marker-end="url(#ar-amber)"/>
+
+  <!-- Step 4 left (650, 466) -> Left Error Card top (498, 564) -->
+  <path d="M 650 466 H 510 Q 498 466 498 478 V 558" stroke="#f87171" stroke-width="3.5" fill="none" marker-end="url(#ar-red)"/>
+
+  <!-- Step 4 right (1270, 466) -> Right Success Card top (1422, 564) -->
+  <path d="M 1270 466 H 1410 Q 1422 466 1422 478 V 558" stroke="#4ade80" stroke-width="3.5" fill="none" marker-end="url(#ar-green)"/>
+</svg>
+
+</body>
+</html>

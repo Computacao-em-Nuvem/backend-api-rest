@@ -1,6 +1,6 @@
 # Evidências de Deploy e Validação (PEI 2)
 
-Adicione nesta pasta as capturas de tela após configurar o **Supabase**, o **Render Web Service** e executar o pipeline no **GitHub Actions**. Os nomes abaixo já estão referenciados no [README principal](../../README.md):
+Adicionar nesta pasta as capturas de tela após configurar o **Supabase**, o **Render Web Service** e executar o pipeline no **GitHub Actions**. Colocar os nomes igual aos referenciados no [README principal](../../README.md):
 
 | Arquivo esperado | O que comprova | Cuidados de segurança |
 |---|---|---|
