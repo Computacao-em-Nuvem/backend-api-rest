@@ -1,6 +1,12 @@
 # Projeto 3 — API REST Híbrida com Containers e Banco de Dados
 
-> **Status:** PEI 2 — API REST implementada, containerizada com Docker, validada por testes automatizados e pipeline CI/CD, pronta para deploy em nuvem com custo zero (**Render Web Service + Supabase PostgreSQL**).
+> **Status:** PEI 2 — API REST implementada, containerizada com Docker, validada por testes automatizados, pipeline CI/CD e publicada em nuvem com custo zero (**Render Web Service + Supabase PostgreSQL**).
+
+### Links Ativos em Nuvem (Produção / MVP)
+- **API REST (Render Web Service):** [https://fsa-hardware-api.onrender.com](https://fsa-hardware-api.onrender.com)
+- **Swagger UI (`/docs/`):** [https://fsa-hardware-api.onrender.com/docs/](https://fsa-hardware-api.onrender.com/docs/)
+- **Healthcheck (`/health`):** [https://fsa-hardware-api.onrender.com/health](https://fsa-hardware-api.onrender.com/health)
+- **Frontend Web (Vercel):** [https://fsahardware.vercel.app](https://fsahardware.vercel.app)
 
 API REST de gerenciamento de catálogo e estoque desenvolvida para a **FSA Hardware & Peripherals**, utilizando Python 3.11, Flask, Gunicorn, Docker, autenticação JWT e documentação interativa OpenAPI/Swagger.
 
@@ -374,14 +380,17 @@ Em todo `push` ou `pull_request` para `main`, o GitHub Actions executa automatic
 
 ## 10. Evidências de Deploy e Validação (PEI 2)
 
+- **Deploy Ativo da API (Render):** [https://fsa-hardware-api.onrender.com](https://fsa-hardware-api.onrender.com) ([`/health`](https://fsa-hardware-api.onrender.com/health) · [`/docs/`](https://fsa-hardware-api.onrender.com/docs/))
+- **Frontend Integrado (Vercel):** [https://fsahardware.vercel.app](https://fsahardware.vercel.app)
+
 As capturas de tela da operação em nuvem estão organizadas em [`docs/evidencias/`](docs/evidencias/README.md):
 
 | # | Evidência | Arquivo |
 |---|---|---|
-| 1 | **Render Web Service (Live):** serviço Docker ativo no plano Free com URL pública `*.onrender.com` | [`01-render-web-service-live.png`](docs/evidencias/01-render-web-service-live.png) |
+| 1 | **Render Web Service (Live):** serviço Docker ativo no plano Free com URL pública [`fsa-hardware-api.onrender.com`](https://fsa-hardware-api.onrender.com) | [`01-render-web-service-live.png`](docs/evidencias/01-render-web-service-live.png) |
 | 2 | **Variáveis de Ambiente (Redigidas):** `DATABASE_URL`, `JWT_SECRET_KEY` e `SECRET_KEY` configuradas sem exposição de valores | [`02-render-env-vars-redacted.png`](docs/evidencias/02-render-env-vars-redacted.png) |
 | 3 | **Supabase PostgreSQL:** tabelas `users`, `categories`, `products`, `inventory` e `stock_movements` criadas via migração | [`03-supabase-tables.png`](docs/evidencias/03-supabase-tables.png) |
-| 4 | **GitHub Actions:** pipeline verde validando lint, testes, Docker build e smoke test | [`04-github-actions-green.png`](docs/evidencias/04-github-actions-green.png) |
+| 4 | **GitHub Actions (Backend & Frontend):** pipelines verdes validando lint, testes, typecheck, build e smoke test | [`04-github-actions-green-pt-1.png`](docs/evidencias/04-github-actions-green-pt-1.png) · [`04-github-actions-green-pt-2.png`](docs/evidencias/04-github-actions-green-pt-2.png) |
 | 5 | **Swagger UI e CRUD Funcional:** `/docs/` público e fluxo autenticado de cadastro, listagem e movimentação de estoque | [`05-swagger-ui-crud.png`](docs/evidencias/05-swagger-ui-crud.png) |
 
 ---
