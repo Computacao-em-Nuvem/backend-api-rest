@@ -180,15 +180,20 @@ O projeto opera com **custo zero** durante a demonstração acadêmica dentro da
 
 ### Estimativa Formal de Custos em Produção (Comparativo FinOps: PaaS Atual vs. AWS / GCP Pricing Calculator)
 
-Para demonstrar a previsibilidade financeira do escopo em produção contínua (*24/7 Always-On*, sem *cold start*, atendendo **15 a 150 RPS** e ~1,5 milhão de requisições/mês), a tabela abaixo compara o custo da arquitetura escolhida com o dimensionamento equivalente nas calculadoras oficiais (**[AWS Pricing Calculator](https://calculator.aws/)** e **[Google Cloud Pricing Calculator](https://cloud.google.com/products/calculator)**):
+Para demonstrar a previsibilidade financeira do escopo em produção contínua (*24/7 Always-On*, sem *cold start*, atendendo **15 a 150 RPS** e ~1,5 a 2,5 milhões de requisições/mês), a tabela abaixo traz os valores reais simulados nas calculadoras oficiais (**[AWS Pricing Calculator](https://calculator.aws/#/estimate?id=4f74152dfe8da97c0ba2cb2b56cf27e276b4aa93)** e **[Google Cloud Pricing Calculator](https://cloud.google.com/products/calculator/estimate-preview/CiRiNTViZGRjYi1iNTgxLTQ5MjctYjY2MS0zYjg4NDMwZWI0YjcQAQ%3D%3D)**):
 
-| Componente da Arquitetura | MVP Atual (Free Tier) | Produção PaaS (Render + Supabase + Vercel) | Equivalente AWS (`us-east-1` / `sa-east-1`) | Equivalente GCP (`us-east1` / `southamerica-east1`) |
+| Componente da Arquitetura | MVP Atual (Free Tier) | Produção PaaS (Render + Supabase + Vercel) | Equivalente AWS (`us-east-1` / `sa-east-1`) | Equivalente GCP (`us-east1`) |
 |---|---|---|---|---|
-| **Frontend Web (Next.js)** | **US$ 0,00/mês**<br>*(Vercel Hobby — 100 GB CDN)* | **US$ 0,00 a 20,00/mês**<br>*(Vercel Hobby / Pro)* | **~US$ 6,50/mês**<br>*(AWS Amplify / CloudFront + S3 — 50 GB)* | **~US$ 5,00/mês**<br>*(Cloud Run / Firebase Hosting + CDN)* |
-| **API Container (Docker)** | **US$ 0,00/mês**<br>*(Render Free — 750h, 0.1 vCPU)* | **US$ 7,00/mês**<br>*(Render Starter — 0.5 vCPU, 512 MB, Always-On)* | **~US$ 14,50/mês**<br>*(AWS ECS Fargate: 0.5 vCPU, 1 GB RAM 24/7)* | **~US$ 12,80/mês**<br>*(GCP Cloud Run: min-instances=1, 1 vCPU, 512 MB)* |
-| **Banco PostgreSQL Gerenciado** | **US$ 0,00/mês**<br>*(Supabase Free — 500 MB, 5 GB egress)* | **US$ 25,00/mês**<br>*(Supabase Pro — 8 GB disco, 250 GB egress, backups)* | **~US$ 16,80/mês (`us-east-1`)**<br>**~US$ 26,40/mês (`sa-east-1`)**<br>*(Amazon RDS Postgres `db.t4g.micro` 20 GB gp3)* | **~US$ 15,20/mês (`us-east1`)**<br>**~US$ 23,50/mês (`sa-east1`)**<br>*(Cloud SQL Postgres `db-f1-micro` 20 GB SSD)* |
-| **Container Registry & Logs** | **US$ 0,00/mês**<br>*(Registry interno Render)* | **US$ 0,00/mês**<br>*(Incluso no Render Starter)* | **~US$ 1,50/mês**<br>*(Amazon ECR 5 GB + CloudWatch Logs)* | **~US$ 1,20/mês**<br>*(Artifact Registry 5 GB + Cloud Logging)* |
-| **Custo Mensal Total Estimado** | **US$ 0,00 / mês** | **US$ 32,00 / mês** | **~US$ 39,30 (`us`) a US$ 48,90 (`sa`) / mês** | **~US$ 34,20 (`us`) a US$ 42,50 (`sa`) / mês** |
+| **Frontend Web (Next.js)** | **US$ 0,00/mês**<br>*(Vercel Hobby — 100 GB CDN)* | **US$ 0,00 a 20,00/mês**<br>*(Vercel Hobby / Pro)* | **US$ 5,87/mês**<br>*(S3 5 GB US$ 0,12 + CloudFront 50 GB US$ 5,75)* | **US$ 8,25/mês**<br>*(Firebase App Hosting: 50 GiB + build/logs)* |
+| **API Container (Docker)** | **US$ 0,00/mês**<br>*(Render Free — 750h, 0.1 vCPU)* | **US$ 7,00/mês**<br>*(Render Starter — 0.5 vCPU, 512 MB, Always-On)* | **US$ 18,03/mês**<br>*(AWS Fargate: Linux x86, 1 GB RAM, 20 GB, 24/7)* | **US$ 18,18/mês**<br>*(Cloud Run: 1 vCPU, 512 MiB, min=1, 2.5M req)* |
+| **Banco PostgreSQL Gerenciado** | **US$ 0,00/mês**<br>*(Supabase Free — 500 MB, 5 GB egress)* | **US$ 25,00/mês**<br>*(Supabase Pro — 8 GB disco, 250 GB egress, backups)* | **US$ 15,88/mês (`us-east-1`)**<br>**US$ 31,10/mês (`sa-east-1`)**<br>*(RDS `db.t4g.micro`, 20 GB gp3 + 20 GB backup)* | **US$ 11,07/mês**<br>*(Cloud SQL `db-f1-micro`, 20 GiB SSD, 730h)* |
+| **Container Registry & Logs** | **US$ 0,00/mês**<br>*(Registry interno Render)* | **US$ 0,00/mês**<br>*(Incluso no Render Starter)* | **US$ 1,51/mês**<br>*(ECR 5 GB US$ 0,50 + CloudWatch 2 GB US$ 1,01)* | **US$ 0,45/mês**<br>*(Artifact Registry 5 GiB; Logging na cota grátis)* |
+| **Custo Mensal Total (Oficial)** | **US$ 0,00 / mês** | **US$ 32,00 / mês** | **US$ 41,29 (`us-east-1`)** a **US$ 56,51 (`RDS sa-east-1`) / mês** | **US$ 37,95 / mês** *(US$ 455,35/ano)* |
+
+- **Links oficiais das estimativas salvas:**
+  - **AWS (`us-east-1` — US$ 41,29/mês):** [calculator.aws (`id=4f7415...aa93`)](https://calculator.aws/#/estimate?id=4f74152dfe8da97c0ba2cb2b56cf27e276b4aa93)
+  - **AWS (comparativo RDS em `sa-east-1` — US$ 56,51/mês):** [calculator.aws (`id=33d882...0ad0`)](https://calculator.aws/#/estimate?id=33d882631cc4f839973344979dd1f40bd3110ad0)
+  - **Google Cloud (`us-east1` — US$ 37,95/mês):** [cloud.google.com/products/calculator](https://cloud.google.com/products/calculator/estimate-preview/CiRiNTViZGRjYi1iNTgxLTQ5MjctYjY2MS0zYjg4NDMwZWI0YjcQAQ%3D%3D)
 
 ### Governança FinOps e Mecanismos contra Cobranças Inesperadas
 
