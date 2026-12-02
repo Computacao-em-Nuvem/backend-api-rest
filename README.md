@@ -118,12 +118,11 @@ A **FSA Hardware & Peripherals** precisa centralizar o catálogo de periféricos
 
 ### DNS e Terminação TLS na Borda (Registros Tipo A, CNAME e WAF)
 
-- Ao publicar o serviço no Render, a plataforma provisiona automaticamente o registro DNS público no domínio gerenciado **`<servico>.onrender.com`**, apontado para a camada de borda (*Edge / Reverse Proxy*) do provedor.
-- A borda do Render realiza **terminação TLS (HTTPS na porta 443)** com emissão e renovação automática de certificados digitais via **Let's Encrypt**, além de mitigação padrão contra ataques DDoS nas camadas L3/L4, encaminhando o tráfego interno para o container na porta `$PORT` (`8000`).
-- **Estratégia de Roteamento DNS (Registros Tipo A e CNAME) e WAF:**
+- **MVP Ativo (Domínios Gerenciados):** ao publicar no Render e na Vercel, as plataformas provisionam automaticamente registros DNS públicos com **HTTPS/TLS** (Let's Encrypt) e mitigação DDoS L3/L4 nos domínios gerenciados **`fsa-hardware-api.onrender.com`** (Backend, encaminhando internamente para `$PORT`) e **`fsahardware.vercel.app`** (Frontend).
+- **Arquitetura-Alvo com Domínio Customizado (`fsahardware.com.br` — Registros Tipo A, CNAME e WAF):**
   - **Domínio Raiz / Apex (`fsahardware.com.br` — Frontend na Vercel):** configurado via **Registro Tipo `A`** apontando para o Anycast IP da Vercel (`76.76.21.21`), garantindo resolução direta na CDN Edge mais próxima do usuário.
   - **Subdomínio da Aplicação (`app.fsahardware.com.br` — Frontend):** configurado via **Registro Tipo `CNAME`** apontando para `cname.vercel-dns.com`.
-  - **Subdomínio da API (`api.fsahardware.com.br` — Backend no Render):** configurado via **Registro Tipo `CNAME`** apontando para `<servico>.onrender.com`, com proxy reverso e **WAF (Web Application Firewall)** na borda (Cloudflare / Render Edge) aplicando proteção contra DDoS, inspeção HTTP, rate limiting e validação estrita de origens permitidas via `CORS_ORIGINS`.
+  - **Subdomínio da API (`api.fsahardware.com.br` — Backend no Render):** configurado via **Registro Tipo `CNAME`** apontando para `fsa-hardware-api.onrender.com`, com proxy reverso e **WAF (Web Application Firewall)** na borda (Cloudflare / Render Edge) aplicando proteção contra DDoS, inspeção HTTP, rate limiting e validação estrita de origens permitidas via `CORS_ORIGINS`.
 
 ### Controles Implementados no MVP vs. Evoluções Futuras
 
