@@ -1,6 +1,6 @@
 # Projeto 3 — API REST Híbrida com Containers e Banco de Dados
 
-> **Status:** PEI 2 — API REST implementada, containerizada com Docker, validada por testes automatizados, pipeline CI/CD e publicada em nuvem com custo zero (**Render Web Service + Supabase PostgreSQL**).
+> **Status:** PEI 2 — API REST implementada, containerizada com Docker, validada por testes automatizados, pipeline CI/CD e publicada em nuvem com custo zero (**Render Web Service + Vercel + Supabase PostgreSQL**).
 
 ### Links Ativos em Nuvem (Produção / MVP)
 - **API REST (Render Web Service):** [https://fsa-hardware-api.onrender.com](https://fsa-hardware-api.onrender.com)
@@ -85,29 +85,7 @@ A **FSA Hardware & Peripherals** precisa centralizar o catálogo de periféricos
 
 ### Fluxo Transacional de Movimentação de Estoque
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Op as Operador (Cliente)
-    participant Edge as Render Edge (DNS + HTTPS)
-    participant API as Flask + Gunicorn (Docker)
-    participant DB as Supabase PostgreSQL (TLS)
-
-    Op->>Edge: POST /api/v1/products/1/stock (Bearer JWT)
-    Edge->>API: Encaminha requisição após terminação TLS
-    API->>API: Valida JWT HS256 e payload (type=OUT, quantity=5)
-    API->>DB: BEGIN TRANSACTION + SELECT ... FOR UPDATE (inventory)
-    alt Saldo insuficiente
-        DB-->>API: quantity < 5
-        API->>DB: ROLLBACK
-        API-->>Op: 409 Conflict (INSUFFICIENT_STOCK)
-    else Saldo suficiente
-        API->>DB: UPDATE inventory SET quantity = quantity - 5
-        API->>DB: INSERT INTO stock_movements (IN/OUT, user_id)
-        API->>DB: COMMIT
-        API-->>Op: 201 Created {"data": {"quantity": ...}}
-    end
-```
+![Fluxo Transacional de Movimentação de Estoque](docs/arch/stock-flow.png)
 
 ---
 
@@ -224,51 +202,7 @@ Para demonstrar a previsibilidade financeira do escopo em produção contínua (
 
 ### Diagrama Entidade-Relacionamento
 
-```mermaid
-erDiagram
-    USERS ||--o{ STOCK_MOVEMENTS : "registra"
-    CATEGORIES ||--o{ PRODUCTS : "agrupa"
-    PRODUCTS ||--|| INVENTORY : "possui saldo"
-    PRODUCTS ||--o{ STOCK_MOVEMENTS : "recebe movimentação"
-
-    USERS {
-        int id PK
-        string name
-        string email UK
-        string password_hash
-        string role
-        datetime created_at
-        datetime updated_at
-    }
-    CATEGORIES {
-        int id PK
-        string name UK
-        datetime created_at
-    }
-    PRODUCTS {
-        int id PK
-        string sku UK
-        string name
-        numeric price
-        int category_id FK
-        boolean active
-        datetime created_at
-        datetime updated_at
-    }
-    INVENTORY {
-        int product_id PK, FK
-        int quantity
-        datetime updated_at
-    }
-    STOCK_MOVEMENTS {
-        int id PK
-        int product_id FK
-        int user_id FK
-        string type
-        int quantity
-        datetime created_at
-    }
-```
+![Diagrama Entidade-Relacionamento do Banco de Dados](docs/arch/er-diagram.png)
 
 ### Endpoints Implementados
 
@@ -390,8 +324,9 @@ As capturas de tela da operação em nuvem estão organizadas em [`docs/evidenci
 | 1 | **Render Web Service (Live):** serviço Docker ativo no plano Free com URL pública [`fsa-hardware-api.onrender.com`](https://fsa-hardware-api.onrender.com) | [`01-render-web-service-live.png`](docs/evidencias/01-render-web-service-live.png) |
 | 2 | **Variáveis de Ambiente (Redigidas):** `DATABASE_URL`, `JWT_SECRET_KEY` e `SECRET_KEY` configuradas sem exposição de valores | [`02-render-env-vars-redacted.png`](docs/evidencias/02-render-env-vars-redacted.png) |
 | 3 | **Supabase PostgreSQL:** tabelas `users`, `categories`, `products`, `inventory` e `stock_movements` criadas via migração | [`03-supabase-tables.png`](docs/evidencias/03-supabase-tables.png) |
-| 4 | **GitHub Actions (Backend & Frontend):** pipelines verdes validando lint, testes, typecheck, build e smoke test | [`04-github-actions-green-pt-1.png`](docs/evidencias/04-github-actions-green-pt-1.png) · [`04-github-actions-green-pt-2.png`](docs/evidencias/04-github-actions-green-pt-2.png) |
+| 4 | **GitHub Actions (Backend & Frontend):** pipelines verdes validando lint, testes, typecheck, build e smoke test | [`04-github-actions-green.png`](docs/evidencias/04-github-actions-green.png) · [`pt-1`](docs/evidencias/04-github-actions-green-pt-1.png) · [`pt-2`](docs/evidencias/04-github-actions-green-pt-2.png) |
 | 5 | **Swagger UI e CRUD Funcional:** `/docs/` público e fluxo autenticado de cadastro, listagem e movimentação de estoque | [`05-swagger-ui-crud.png`](docs/evidencias/05-swagger-ui-crud.png) |
+| 6 | **Frontend Web (Vercel):** aplicação Next.js em produção consumindo a API e exibindo o monitor `/health` | [`06-fsahardware.vercel.app.png`](docs/evidencias/06-fsahardware.vercel.app.png) |
 
 ---
 

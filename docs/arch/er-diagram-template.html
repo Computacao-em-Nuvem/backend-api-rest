@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Diagrama Entidade-Relacionamento — Supabase PostgreSQL</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; }
+  body {
+    background: #0d0f14;
+    background-image: radial-gradient(#ffffff0d 1px, transparent 1px);
+    background-size: 22px 22px;
+    font-family: Inter, "Segoe UI", sans-serif;
+    color: #e6e8ee;
+    position: relative;
+    overflow: hidden;
+  }
+  .abs { position: absolute; }
+
+  /* Header */
+  .title { left: 64px; top: 34px; }
+  .title h1 { font-size: 34px; font-weight: 800; letter-spacing: -0.5px; color: #f8fafc; }
+  .title p { margin-top: 6px; font-size: 16.5px; color: #9aa3b5; }
+  .badge-top { right: 64px; top: 44px; display: flex; gap: 10px; }
+  .pill {
+    font-size: 13.5px; font-weight: 600; padding: 7px 14px; border-radius: 999px;
+    border: 1px solid #2c3242; background: #161a23; color: #cbd5e1;
+  }
+
+  /* Entity cards */
+  .tbl {
+    width: 470px; border-radius: 16px; border: 2px solid;
+    background: #11151f; overflow: hidden; z-index: 3;
+    box-shadow: 0 10px 30px #00000055;
+  }
+  .tbl-head {
+    padding: 13px 18px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1.5px solid;
+  }
+  .tbl-head b {
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 18px; font-weight: 700;
+  }
+  .tbl-head span {
+    font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+    background: #ffffff12; color: #e2e8f0;
+  }
+  .cols { padding: 8px 0; }
+  .col {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6.5px 18px; font-size: 13.5px; border-bottom: 1px solid #ffffff08;
+  }
+  .col:last-child { border-bottom: none; }
+  .col-left { display: flex; align-items: center; gap: 8px; }
+  .cname {
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-weight: 600; color: #f1f5f9;
+  }
+  .ctype {
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 12.5px; color: #94a3b8;
+  }
+  .tag {
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 5px;
+  }
+  .pk  { background: #facc1526; color: #fde047; border: 1px solid #facc1566; }
+  .fk  { background: #38bdf824; color: #7dd3fc; border: 1px solid #38bdf866; }
+  .uk  { background: #a855f726; color: #d8b4fe; border: 1px solid #a855f766; }
+  .ix  { background: #64748b26; color: #cbd5e1; border: 1px solid #64748b66; }
+
+  .checks {
+    padding: 9px 18px; background: #0b0e14; border-top: 1px solid #ffffff12;
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 12px; color: #fdba74; display: flex; flex-direction: column; gap: 4px;
+  }
+
+  /* Colors per entity */
+  .t-cat  { left: 72px;   top: 148px; border-color: #a855f7; box-shadow: 0 0 30px #a855f71c; }
+  .t-cat .tbl-head  { background: #a855f71f; border-color: #a855f755; }
+  .t-cat .tbl-head b { color: #d8b4fe; }
+
+  .t-user { left: 72px;   top: 410px; border-color: #ec4899; box-shadow: 0 0 30px #ec48991c; }
+  .t-user .tbl-head { background: #ec48991f; border-color: #ec489955; }
+  .t-user .tbl-head b { color: #f9a8d4; }
+
+  .t-prod { left: 725px;  top: 175px; border-color: #2dd4bf; box-shadow: 0 0 34px #2dd4bf22; }
+  .t-prod .tbl-head { background: #2dd4bf1c; border-color: #2dd4bf55; }
+  .t-prod .tbl-head b { color: #5eead4; }
+
+  .t-inv  { left: 1378px; top: 148px; border-color: #f97316; box-shadow: 0 0 30px #f973161c; }
+  .t-inv .tbl-head  { background: #f973161f; border-color: #f9731655; }
+  .t-inv .tbl-head b { color: #fdba74; }
+
+  .t-mov  { left: 1378px; top: 430px; border-color: #3b82f6; box-shadow: 0 0 30px #3b82f61c; }
+  .t-mov .tbl-head  { background: #3b82f61f; border-color: #3b82f655; }
+  .t-mov .tbl-head b { color: #93c5fd; }
+
+  /* Relationship labels */
+  .rel {
+    position: absolute; transform: translate(-50%, -50%);
+    padding: 5px 12px; border-radius: 999px;
+    background: #0d0f14; border: 1.5px solid;
+    font-size: 12.5px; font-weight: 700; white-space: nowrap; z-index: 6;
+  }
+  .rel small { font-weight: 500; opacity: 0.85; margin-left: 4px; }
+
+  /* Legend */
+  .legend {
+    left: 72px; top: 924px; width: 1776px; height: 108px;
+    border-radius: 16px; border: 1px solid #262b38; background: #12151de6;
+    padding: 16px 28px; display: flex; align-items: center; justify-content: space-between;
+    gap: 24px; z-index: 4;
+  }
+  .legend h3 {
+    font-size: 14px; text-transform: uppercase; letter-spacing: 1.4px;
+    color: #8d96a8; line-height: 1.35; flex: none;
+  }
+  .lg-items { display: flex; align-items: center; gap: 22px; flex-wrap: nowrap; }
+  .lg-item { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: #cbd5e1; white-space: nowrap; }
+  .lg-item code { font-family: "JetBrains Mono", Consolas, monospace; color: #fdba74; font-size: 12.5px; }
+
+  svg.overlay { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 2; }
+</style>
+</head>
+<body>
+
+<div class="abs title">
+  <h1>Modelo Relacional — Supabase PostgreSQL</h1>
+  <p>Schema versionado com SQLAlchemy + Alembic (<code>dbd022c19115_initial_schema</code>) com integridade referencial e constraints no banco</p>
+</div>
+<div class="abs badge-top">
+  <div class="pill">5 Tabelas</div>
+  <div class="pill">PostgreSQL 15+</div>
+  <div class="pill">SQLAlchemy + Alembic</div>
+</div>
+
+<!-- CATEGORIES -->
+<div class="abs tbl t-cat">
+  <div class="tbl-head"><b>categories</b><span>Catálogo</span></div>
+  <div class="cols">
+    <div class="col"><div class="col-left"><span class="tag pk">PK</span><span class="cname">id</span></div><span class="ctype">INTEGER</span></div>
+    <div class="col"><div class="col-left"><span class="tag uk">UK</span><span class="cname">name</span></div><span class="ctype">VARCHAR(80) NOT NULL</span></div>
+    <div class="col"><div class="col-left"><span class="cname">created_at</span></div><span class="ctype">TIMESTAMPTZ</span></div>
+  </div>
+</div>
+
+<!-- USERS -->
+<div class="abs tbl t-user">
+  <div class="tbl-head"><b>users</b><span>Auth &amp; RBAC</span></div>
+  <div class="cols">
+    <div class="col"><div class="col-left"><span class="tag pk">PK</span><span class="cname">id</span></div><span class="ctype">INTEGER</span></div>
+    <div class="col"><div class="col-left"><span class="cname">name</span></div><span class="ctype">VARCHAR(120) NOT NULL</span></div>
+    <div class="col"><div class="col-left"><span class="tag uk">UK</span><span class="tag ix">IX</span><span class="cname">email</span></div><span class="ctype">VARCHAR(255) NOT NULL</span></div>
+    <div class="col"><div class="col-left"><span class="cname">password_hash</span></div><span class="ctype">VARCHAR(255) NOT NULL</span></div>
+    <div class="col"><div class="col-left"><span class="cname">role</span></div><span class="ctype">VARCHAR(20) DEFAULT 'operator'</span></div>
+    <div class="col"><div class="col-left"><span class="cname">created_at / updated_at</span></div><span class="ctype">TIMESTAMPTZ</span></div>
+  </div>
+  <div class="checks">
+    <span>CHECK: role IN ('admin', 'operator')</span>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<div class="abs tbl t-prod">
+  <div class="tbl-head"><b>products</b><span>Núcleo do Domínio</span></div>
+  <div class="cols">
+    <div class="col"><div class="col-left"><span class="tag pk">PK</span><span class="cname">id</span></div><span class="ctype">INTEGER</span></div>
+    <div class="col"><div class="col-left"><span class="tag uk">UK</span><span class="tag ix">IX</span><span class="cname">sku</span></div><span class="ctype">VARCHAR(50) NOT NULL</span></div>
+    <div class="col"><div class="col-left"><span class="cname">name</span></div><span class="ctype">VARCHAR(150) NOT NULL</span></div>
+    <div class="col"><div class="col-left"><span class="cname">price</span></div><span class="ctype">NUMERIC(10, 2) NOT NULL</span></div>
+    <div class="col"><div class="col-left"><span class="tag fk">FK</span><span class="tag ix">IX</span><span class="cname">category_id</span></div><span class="ctype">INTEGER · ON DELETE RESTRICT</span></div>
+    <div class="col"><div class="col-left"><span class="cname">active</span></div><span class="ctype">BOOLEAN DEFAULT true</span></div>
+    <div class="col"><div class="col-left"><span class="cname">created_at / updated_at</span></div><span class="ctype">TIMESTAMPTZ</span></div>
+  </div>
+  <div class="checks">
+    <span>CHECK: price &gt;= 0 · Soft delete via active = false</span>
+  </div>
+</div>
+
+<!-- INVENTORY -->
+<div class="abs tbl t-inv">
+  <div class="tbl-head"><b>inventory</b><span>Saldo 1:1 (ACID)</span></div>
+  <div class="cols">
+    <div class="col"><div class="col-left"><span class="tag pk">PK</span><span class="tag fk">FK</span><span class="cname">product_id</span></div><span class="ctype">INTEGER · ON DELETE CASCADE</span></div>
+    <div class="col"><div class="col-left"><span class="cname">quantity</span></div><span class="ctype">INTEGER DEFAULT 0 NOT NULL</span></div>
+    <div class="col"><div class="col-left"><span class="cname">updated_at</span></div><span class="ctype">TIMESTAMPTZ</span></div>
+  </div>
+  <div class="checks">
+    <span>CHECK: quantity &gt;= 0 · Lock via SELECT ... FOR UPDATE</span>
+  </div>
+</div>
+
+<!-- STOCK_MOVEMENTS -->
+<div class="abs tbl t-mov">
+  <div class="tbl-head"><b>stock_movements</b><span>Auditoria N:1</span></div>
+  <div class="cols">
+    <div class="col"><div class="col-left"><span class="tag pk">PK</span><span class="cname">id</span></div><span class="ctype">INTEGER</span></div>
+    <div class="col"><div class="col-left"><span class="tag fk">FK</span><span class="tag ix">IX</span><span class="cname">product_id</span></div><span class="ctype">INTEGER · ON DELETE RESTRICT</span></div>
+    <div class="col"><div class="col-left"><span class="tag fk">FK</span><span class="tag ix">IX</span><span class="cname">user_id</span></div><span class="ctype">INTEGER · ON DELETE RESTRICT</span></div>
+    <div class="col"><div class="col-left"><span class="cname">type</span></div><span class="ctype">VARCHAR(3) NOT NULL</span></div>
+    <div class="col"><div class="col-left"><span class="cname">quantity</span></div><span class="ctype">INTEGER NOT NULL</span></div>
+    <div class="col"><div class="col-left"><span class="cname">created_at</span></div><span class="ctype">TIMESTAMPTZ</span></div>
+  </div>
+  <div class="checks">
+    <span>CHECK: type IN ('IN', 'OUT')</span>
+    <span>CHECK: quantity &gt; 0</span>
+  </div>
+</div>
+
+<!-- CONNECTORS -->
+<svg class="overlay" width="1920" height="1080">
+  <defs>
+    <marker id="m-purp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c084fc"/></marker>
+    <marker id="m-oran" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fb923c"/></marker>
+    <marker id="m-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#60a5fa"/></marker>
+    <marker id="m-pink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f472b6"/></marker>
+  </defs>
+
+  <!-- categories (542, 236) -> products (725, 368) -->
+  <path d="M 544 236 H 634 V 368 H 717" stroke="#c084fc" stroke-width="3" fill="none" marker-end="url(#m-purp)"/>
+
+  <!-- products (1195, 252) -> inventory (1378, 252) -->
+  <path d="M 1197 252 H 1370" stroke="#fb923c" stroke-width="3" fill="none" marker-end="url(#m-oran)"/>
+
+  <!-- products (1195, 456) -> stock_movements (1378, 520) -->
+  <path d="M 1197 456 H 1286 V 520 H 1370" stroke="#60a5fa" stroke-width="3" fill="none" marker-end="url(#m-blue)"/>
+
+  <!-- users (544, 620) -> stock_movements (1378, 560) passando pelo corredor inferior -->
+  <path d="M 544 620 H 634 V 736 H 1286 V 560 H 1370" stroke="#f472b6" stroke-width="3" fill="none" marker-end="url(#m-pink)"/>
+</svg>
+
+<!-- RELATIONSHIP LABELS -->
+<div class="rel" style="left:634px; top:302px; color:#d8b4fe; border-color:#a855f7;">1 : N <small>agrupa</small></div>
+<div class="rel" style="left:1286px; top:216px; color:#fdba74; border-color:#f97316;">1 : 1 <small>possui saldo</small></div>
+<div class="rel" style="left:1286px; top:426px; color:#93c5fd; border-color:#3b82f6;">1 : N <small>movimenta</small></div>
+<div class="rel" style="left:960px; top:736px; color:#f9a8d4; border-color:#ec4899;">1 : N <small>operador registra movimentação (auditoria)</small></div>
+
+<!-- LEGEND -->
+<div class="abs legend">
+  <h3>Convenções<br>do Schema</h3>
+  <div class="lg-items">
+    <div class="lg-item"><span class="tag pk">PK</span> Chave Primária</div>
+    <div class="lg-item"><span class="tag fk">FK</span> Chave Estrangeira</div>
+    <div class="lg-item"><span class="tag uk">UK</span> Restrição Única</div>
+    <div class="lg-item"><span class="tag ix">IX</span> Índice B-Tree</div>
+    <div class="lg-item"><code>ON DELETE RESTRICT</code> impede exclusão com histórico/vínculo</div>
+    <div class="lg-item"><code>ON DELETE CASCADE</code> sincroniza <code>inventory</code></div>
+  </div>
+</div>
+
+</body>
+</html>
