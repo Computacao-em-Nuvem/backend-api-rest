@@ -51,6 +51,28 @@ def test_cors_headers_and_preflight_options(client):
     )
     assert preflight.status_code == 200
     assert preflight.headers.get("Access-Control-Allow-Origin") == "*"
+    assert preflight.headers.get("Access-Control-Max-Age") == "600"
     assert "Authorization" in preflight.headers.get("Access-Control-Allow-Headers", "")
     assert "POST" in preflight.headers.get("Access-Control-Allow-Methods", "")
+
+
+def test_cors_restricts_to_allowed_origins(app):
+    app.config["CORS_ORIGINS"] = ["https://fsahardware.vercel.app"]
+    client = app.test_client()
+
+    allowed = client.get(
+        "/health",
+        headers={"Origin": "https://fsahardware.vercel.app"},
+    )
+    assert allowed.status_code == 200
+    assert allowed.headers.get("Access-Control-Allow-Origin") == "https://fsahardware.vercel.app"
+    assert allowed.headers.get("Vary") == "Origin"
+    assert allowed.headers.get("Access-Control-Max-Age") == "600"
+
+    blocked = client.get(
+        "/health",
+        headers={"Origin": "https://malicioso.example.com"},
+    )
+    assert blocked.status_code == 200
+    assert "Access-Control-Allow-Origin" not in blocked.headers
 

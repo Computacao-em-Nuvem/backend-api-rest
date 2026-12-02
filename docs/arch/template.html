@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>System Design</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1920px; height: 1080px; }
@@ -109,29 +108,29 @@
 
 <div class="abs title">
   <h1>System Design &amp; Arquitetura Cloud</h1>
-  <p>API REST Híbrida com Containers e Banco de Dados — PaaS (Render) + DBaaS (Supabase) no Free Tier</p>
+  <p>FSA Hardware &amp; Peripherals — Frontend Edge (Vercel) + API Container (Render PaaS) + PostgreSQL (Supabase)</p>
 </div>
 <div class="abs badge-top">
-  <div class="pill">Python 3.11</div><div class="pill">Flask + Gunicorn</div><div class="pill">Docker</div><div class="pill">PostgreSQL</div>
+  <div class="pill">Next.js 16 + TS</div><div class="pill">Python 3.11 + Flask</div><div class="pill">Docker + Gunicorn</div><div class="pill">PostgreSQL ACID</div>
 </div>
 
 <!-- CLIENTES -->
 <div class="abs zone z-client">
-  <h2>Clientes</h2>
-  <div class="sub">Consumidores da API pública</div>
+  <h2>Clientes &amp; Vercel Edge</h2>
+  <div class="sub">Frontend Next.js 16 · fsahardware.vercel.app</div>
   <div class="row">
-    <div class="item"><div class="ico">{{postman:#FF6C37}}</div>Postman</div>
-    <div class="item"><div class="ico">{{G:monitor:#93c5fd}}</div>Frontend</div>
-    <div class="item"><div class="ico">{{G:phone:#93c5fd}}</div>Mobile</div>
     <div class="item"><div class="ico">{{G:user:#93c5fd}}</div>Usuários</div>
+    <div class="item"><div class="ico">{{G:monitor:#93c5fd}}</div>Vercel / Next.js</div>
+    <div class="item"><div class="ico">{{G:phone:#93c5fd}}</div>Mobile</div>
+    <div class="item"><div class="ico">{{postman:#FF6C37}}</div>Postman / Docs</div>
   </div>
-  <div class="foot">Requisições REST · <b>Authorization: Bearer &lt;JWT&gt;</b></div>
+  <div class="foot">HTTPS (TLS) · Proxy <b>/proxy-api/*</b> · <b>Bearer &lt;JWT&gt;</b></div>
 </div>
 
 <!-- CI/CD -->
 <div class="abs zone z-cicd">
-  <h2>CI/CD</h2>
-  <div class="sub">Versionamento e esteira de integração contínua</div>
+  <h2>CI/CD (Actions + Vercel)</h2>
+  <div class="sub">Esteira de validação e entrega contínua</div>
   <div class="flow">
     <div class="item"><div class="ico">{{git:#F05032}}</div>Git Push / PR</div>
     <div class="arrow-r">➜</div>
@@ -141,17 +140,17 @@
   </div>
   <div class="steps">
     <div class="step">{{G:check:#c084fc}} Lint (Ruff)</div>
-    <div class="step">{{G:check:#c084fc}} Pytest</div>
+    <div class="step">{{G:check:#c084fc}} Pytest (85%+)</div>
     <div class="step">{{docker:#c084fc}} Docker Build</div>
     <div class="step">{{G:check:#c084fc}} Smoke Test</div>
   </div>
-  <div class="ok">✓ Pipeline aprovado → Build Dockerfile no Render</div>
+  <div class="ok">✓ CI aprovado → RENDER_DEPLOY_HOOK_URL &amp; Vercel CD</div>
 </div>
 
 <!-- RENDER -->
 <div class="abs zone z-render">
-  <div class="rhead">{{render:#ffffff}}<h2>Render</h2></div>
-  <div class="sub">Web Service (PaaS independente) · Registry interno · Stateless</div>
+  <div class="rhead">{{render:#ffffff}}<h2>Render Web Service</h2></div>
+  <div class="sub">PaaS independente (us-east-1) · Registry interno · Stateless</div>
 
   <div class="container">
     <div class="ctitle">{{docker:#2496ED}} Container Docker <span>Stateless</span></div>
@@ -165,7 +164,7 @@
     <div class="stack" style="margin-top:12px">
       <div class="card jwt" style="flex-direction:row; justify-content:flex-start; gap:16px; padding:14px 18px; text-align:left">
         <div class="ico" style="flex:none">{{jsonwebtokens:#F472B6}}</div>
-        <div><b>Autenticação JWT</b><br><small>Token gerado no login e validado pelo próprio Flask em cada rota protegida — sem Supabase Auth</small></div>
+        <div><b>Autenticação JWT HS256</b><br><small>Token gerado no login e validado pelo próprio Flask em cada rota protegida — sem Supabase Auth</small></div>
       </div>
     </div>
   </div>
@@ -175,7 +174,7 @@
     <div>
       <b>Environment Secrets</b>
       <p>Injetadas no container em runtime — fora do código-fonte</p>
-      <div class="chips"><span class="chip">DATABASE_URL</span><span class="chip">JWT_SECRET_KEY</span><span class="chip">SECRET_KEY</span></div>
+      <div class="chips"><span class="chip">DATABASE_URL</span><span class="chip">JWT_SECRET_KEY</span><span class="chip">SECRET_KEY</span><span class="chip">CORS_ORIGINS</span></div>
     </div>
   </div>
 
@@ -188,7 +187,7 @@
 <!-- SUPABASE -->
 <div class="abs zone z-db">
   <div class="dbhead">{{supabase:#3FCF8E}}<h2>Supabase</h2></div>
-  <div class="sub">DBaaS · PostgreSQL Gerenciado</div>
+  <div class="sub">DBaaS · PostgreSQL em sa-east-1 (São Paulo)</div>
   <div class="pg">
     <div class="ico">{{postgresql:#6E9BF0}}</div>
     <b>PostgreSQL Gerenciado</b>

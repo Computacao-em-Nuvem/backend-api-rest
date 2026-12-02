@@ -1,14 +1,16 @@
 # Projeto 3 — API REST Híbrida com Containers e Banco de Dados
 
-> **Status:** PEI 2 — API REST implementada, containerizada com Docker, validada por testes automatizados, pipeline CI/CD e publicada em nuvem com custo zero (**Render Web Service + Vercel + Supabase PostgreSQL**).
+> **Status:** PEI 2 — Aplicação fullstack implantada, containerizada com Docker, validada por testes automatizados, pipeline CI/CD e publicada em nuvem com custo zero (**Vercel Frontend Cloud / Edge CDN (Frontend) + Render Web Service (Backend) + Supabase PostgreSQL (DBaaS)**).
 
-### Links Ativos em Nuvem (Produção / MVP)
-- **API REST (Render Web Service):** [https://fsa-hardware-api.onrender.com](https://fsa-hardware-api.onrender.com)
-- **Swagger UI (`/docs/`):** [https://fsa-hardware-api.onrender.com/docs/](https://fsa-hardware-api.onrender.com/docs/)
-- **Healthcheck (`/health`):** [https://fsa-hardware-api.onrender.com/health](https://fsa-hardware-api.onrender.com/health)
-- **Frontend Web (Vercel):** [https://fsahardware.vercel.app](https://fsahardware.vercel.app)
+### Links Ativos em Nuvem e Repositórios
+- **Frontend Web (Vercel Edge):** [https://fsahardware.vercel.app](https://fsahardware.vercel.app)
+- **API REST (Render Web Service):** [https://backend-api-rest-1.onrender.com](https://backend-api-rest-1.onrender.com)
+- **Swagger UI (`/docs/`):** [https://backend-api-rest-1.onrender.com/docs/](https://backend-api-rest-1.onrender.com/docs/)
+- **Healthcheck (`/health`):** [https://backend-api-rest-1.onrender.com/health](https://backend-api-rest-1.onrender.com/health)
+- **Repositório Backend (API REST):** [https://github.com/Computacao-em-Nuvem/backend-api-rest](https://github.com/Computacao-em-Nuvem/backend-api-rest)
+- **Repositório Frontend (Next.js):** [https://github.com/Computacao-em-Nuvem/frontend](https://github.com/Computacao-em-Nuvem/frontend)
 
-API REST de gerenciamento de catálogo e estoque desenvolvida para a **FSA Hardware & Peripherals**, utilizando Python 3.11, Flask, Gunicorn, Docker, autenticação JWT e documentação interativa OpenAPI/Swagger.
+API REST de gerenciamento de catálogo e estoque desenvolvida para a **FSA Hardware & Peripherals**, utilizando Python 3.11, Flask, Gunicorn, Docker, autenticação JWT e documentação interativa OpenAPI/Swagger, integrada à interface web responsiva em Next.js 16.
 
 ---
 
@@ -31,14 +33,15 @@ API REST de gerenciamento de catálogo e estoque desenvolvida para a **FSA Hardw
 
 | Integrante | Papel Principal | Responsabilidades |
 |---|---|---|
-| **Guilherme Brito** | Arquitetura Backend & Autenticação | Estrutura da aplicação (`create_app`), configuração por ambiente, autenticação JWT HS256 e padronização de envelopes/erros |
-| **Maria Ellen** | Modelagem Relacional & Regras de Negócio | Schema SQLAlchemy, migrações Alembic (`Flask-Migrate`), CRUD de categorias/produtos e movimentação transacional de estoque |
-| **Daniel Marques C.** | Containerização, CI/CD & Deploy Cloud | `Dockerfile` não-root, `docker-compose.yml`, pipeline GitHub Actions (lint, testes, build e smoke test) e configuração Render/Supabase |
-| **William Costa** | Documentação OpenAPI & Qualidade | Especificação Swagger em `/docs/`, suíte de testes (`pytest` + cobertura), documentação arquitetural e coleta de evidências |
+| **Guilherme Brito** | Arquitetura Backend & Autenticação | Estrutura da aplicação (`create_app`), configuração por ambiente, autenticação JWT HS256, política CORS e padronização de envelopes/erros |
+| **Maria Ellen** | Modelagem Relacional, Regras de Negócio & Frontend | Schema SQLAlchemy, migrações Alembic (`Flask-Migrate`), CRUD de categorias/produtos, estoque transacional e interface web Next.js/Vercel |
+| **Daniel Marques C.** | Containerização, CI/CD & Deploy Cloud | `Dockerfile` não-root, `docker-compose.yml`, pipeline GitHub Actions (lint, testes, build, smoke test e deploy hook) e configuração Render/Vercel/Supabase |
+| **William Costa** | Documentação OpenAPI & Qualidade | Especificação Swagger em `/docs/`, suíte de testes (`pytest` + cobertura), documentação arquitetural, gestão ágil e coleta de evidências |
 
 ### Fluxo de Trabalho e Metodologia Ágil
 
-- **Gestão de Tarefas (Kanban / GitHub Issues):** demandas quebradas em histórias técnicas (autenticação, schema/migrações, CRUD de produtos, estoque transacional, CI/CD e deploy), acompanhadas em colunas *To Do → In Progress → Review → Done*.
+- **Gestão de Tarefas (Kanban / GitHub Issues):** demandas quebradas em histórias técnicas (autenticação, schema/migrações, CRUD de produtos, estoque transacional, frontend Next.js, CI/CD e deploy), acompanhadas em colunas *To Do → In Progress → Review → Done*.
+  - **Quadro Kanban / Issues (GitHub Projects):** `https://github.com/orgs/Computacao-em-Nuvem/projects` *(evidência visual em [`docs/evidencias/07-kanban-issues.png`](docs/evidencias/07-kanban-issues.png))*
 - **Estratégia de Branches e Pull Requests:** desenvolvimento isolado em branches temáticas (`feat/*`, `fix/*`, `docs/*`, `chore/*`) com integração em `main` condicionada à aprovação do workflow de CI.
 - **Commits Semânticos (Conventional Commits):** histórico padronizado com prefixos `feat:`, `fix:`, `docs:`, `chore:` e `test:`, facilitando rastreabilidade e auditoria das entregas.
 
@@ -93,6 +96,8 @@ A **FSA Hardware & Peripherals** precisa centralizar o catálogo de periféricos
 
 | Camada | Tecnologia / Versão | Papel na Arquitetura |
 |---|---|---|
+| **Frontend Web** | Next.js `16.4` + React `19` + TypeScript `5` + Tailwind CSS | Catálogo público, dashboard de estoque, login JWT e proxy `/proxy-api/*` |
+| **Hospedagem Frontend (CDN / PaaS)** | Vercel Hobby (`fsahardware.vercel.app`) | Edge Network global, HTTPS automático e deploy contínuo via GitHub |
 | **Linguagem & Runtime** | Python `3.11` (`python:3.11-slim`) | Base enxuta para imagem Docker de produção |
 | **Framework Web** | Flask `3.1.0` | Roteamento REST em blueprints (`/api/v1/auth`, `/categories`, `/products`) |
 | **Servidor WSGI** | Gunicorn `23.0.0` | Execução multi-worker/multi-thread atrás do proxy reverso do Render |
@@ -102,8 +107,8 @@ A **FSA Hardware & Peripherals** precisa centralizar o catálogo de periféricos
 | **Documentação API** | Flasgger `0.9.7.1` (OpenAPI 2.0 / Swagger UI) | Especificação interativa em `/docs/` e `/apispec_1.json` |
 | **Qualidade & Testes** | Pytest `8.3.4`, `pytest-cov 6.0.0`, Ruff | Suíte automatizada de testes, cobertura e lint estático |
 | **Container & Orquestração Local** | Docker + Docker Compose | Empacotamento reproduzível não-root e ambiente local isolado |
-| **CI/CD** | GitHub Actions | Validação automática em `push`/`PR` para `main` (Ruff, Pytest, Docker Build e Smoke Test) |
-| **Hospedagem Backend (PaaS)** | Render Web Service (Free) | Build via Dockerfile, registry interno, DNS e HTTPS gerenciados |
+| **CI/CD** | GitHub Actions (`.github/workflows/ci.yml`) | Validação automática em `push`/`PR` para `main` (Ruff, Pytest, Docker Build, Smoke Test) + webhook CD no Render |
+| **Hospedagem Backend (PaaS)** | Render Web Service (Free) | Build via Dockerfile, registry interno, DNS e HTTPS gerenciados (`backend-api-rest-1.onrender.com`) |
 | **Banco Gerenciado (DBaaS)** | Supabase PostgreSQL (Free) | Persistência relacional gerenciada com SSL/TLS |
 
 ### Alternativas Avaliadas e Descartadas
@@ -118,20 +123,20 @@ A **FSA Hardware & Peripherals** precisa centralizar o catálogo de periféricos
 
 ### DNS e Terminação TLS na Borda (Registros Tipo A, CNAME e WAF)
 
-- **MVP Ativo (Domínios Gerenciados):** ao publicar no Render e na Vercel, as plataformas provisionam automaticamente registros DNS públicos com **HTTPS/TLS** (Let's Encrypt) e mitigação DDoS L3/L4 nos domínios gerenciados **`fsa-hardware-api.onrender.com`** (Backend, encaminhando internamente para `$PORT`) e **`fsahardware.vercel.app`** (Frontend).
+- **MVP Ativo (Domínios Gerenciados):** ao publicar no Render e na Vercel, as plataformas provisionam automaticamente registros DNS públicos com **HTTPS/TLS** (Let's Encrypt) e mitigação DDoS L3/L4 nos domínios gerenciados **`backend-api-rest-1.onrender.com`** (Backend, encaminhando internamente para `$PORT`) e **`fsahardware.vercel.app`** (Frontend).
 - **Arquitetura-Alvo com Domínio Customizado (`fsahardware.com.br` — Registros Tipo A, CNAME e WAF):**
   - **Domínio Raiz / Apex (`fsahardware.com.br` — Frontend na Vercel):** configurado via **Registro Tipo `A`** apontando para o Anycast IP da Vercel (`76.76.21.21`), garantindo resolução direta na CDN Edge mais próxima do usuário.
   - **Subdomínio da Aplicação (`app.fsahardware.com.br` — Frontend):** configurado via **Registro Tipo `CNAME`** apontando para `cname.vercel-dns.com`.
-  - **Subdomínio da API (`api.fsahardware.com.br` — Backend no Render):** configurado via **Registro Tipo `CNAME`** apontando para `fsa-hardware-api.onrender.com`, com proxy reverso e **WAF (Web Application Firewall)** na borda (Cloudflare / Render Edge) aplicando proteção contra DDoS, inspeção HTTP, rate limiting e validação estrita de origens permitidas via `CORS_ORIGINS`.
+  - **Subdomínio da API (`api.fsahardware.com.br` — Backend no Render):** configurado via **Registro Tipo `CNAME`** apontando para `backend-api-rest-1.onrender.com`, com proxy reverso e **WAF (Web Application Firewall)** na borda (Cloudflare / Render Edge) aplicando proteção contra DDoS, inspeção HTTP, rate limiting e validação estrita de origens permitidas via `CORS_ORIGINS=http://localhost:3000,https://fsahardware.vercel.app` (com cache de preflight `Access-Control-Max-Age: 600`).
 
 ### Controles Implementados no MVP vs. Evoluções Futuras
 
 | Camada | Implementado no MVP (Custo Zero) | Sugerido para Evolução Futura (Fora do MVP por Custo) |
 |---|---|---|
-| **DNS & Borda** | Subdomínio `*.onrender.com` com HTTPS automático (Let's Encrypt) | Domínio customizado (`api.fsahardware.com.br`), DNSSEC e CDN/WAF dedicado (ex.: Cloudflare Pro / AWS WAF) |
-| **Trânsito (In-Transit)** | Cliente → Render via HTTPS; Render → Supabase via TCP com TLS obrigatório (`sslmode=require` na `DATABASE_URL`) | **mTLS** (autenticação mútua por certificado cliente) entre serviço e banco |
-| **Rede & Isolamento** | Banco acessado exclusivamente pelo backend; `.env` fora do Git; Postgres do Compose isolado | Rede privada (**VPC / Private Link**) sem endpoint público do banco e regras restritivas de *allowlist* por IP fixo |
-| **Identidade & Acessos (IAM)** | JWT `HS256` com expiração configurável, hash de senha (`scrypt`/`pbkdf2`), RBAC (`operator`/`admin`), container rodando como usuário não-root (`appuser`) e **sem exposição de `anon key` do Supabase** | Provedor OAuth2/OIDC corporativo, rotação automática de segredos via **KMS / Vault** e rate limiting distribuído com Redis |
+| **DNS & Borda** | Domínios `fsahardware.vercel.app` e `backend-api-rest-1.onrender.com` com HTTPS automático (Let's Encrypt) | Domínio customizado (`api.fsahardware.com.br`), DNSSEC e CDN/WAF dedicado (ex.: Cloudflare Pro / AWS WAF) |
+| **Trânsito (In-Transit)** | Cliente → Vercel/Render via HTTPS; Render → Supabase via TCP com TLS obrigatório (`sslmode=require` na `DATABASE_URL`) | **mTLS** (autenticação mútua por certificado cliente) entre serviço e banco |
+| **Rede & Isolamento** | Banco acessado exclusivamente pelo backend; `.env` fora do Git; Postgres do Compose isolado; CORS restrito por `CORS_ORIGINS` | Rede privada (**VPC / Private Link**) sem endpoint público do banco e regras restritivas de *allowlist* por IP fixo |
+| **Identidade & Acessos (IAM)** | JWT `HS256` com expiração configurável, hash de senha (`scrypt`/`pbkdf2`), claim `role` (`operator`/`admin`) transportada no token e validada no banco (com CRUD operacional liberado a `operator` autenticados no MVP), container não-root (`appuser`) e **sem exposição de `anon key` do Supabase** | Segregação estrita por papel em rotas destrutivas (`@admin_required`), provedor OAuth2/OIDC corporativo, rotação automática de segredos via **KMS / Vault** e rate limiting distribuído com Redis |
 | **Gestão de Segredos** | `DATABASE_URL`, `JWT_SECRET_KEY` e `SECRET_KEY` injetados via *Environment Variables* no Render; `ProductionConfig` bloqueia inicialização se ausentes | Segregação de cofres por ambiente (*staging* vs. *production*) e auditoria centralizada (SIEM) |
 
 ---
@@ -167,10 +172,11 @@ O projeto opera com **custo zero** durante a demonstração acadêmica dentro da
 
 | Serviço | Plano | Limites Reais do Plano Gratuito | Comportamento / Risco Operacional |
 |---|---|---|---|
+| **Vercel (Frontend Cloud)** | Hobby (`US$ 0/mês`) | • **100 GB/mês** de *Fast Data Transfer* (CDN Edge)<br>• **1 milhão** de Edge Requests/mês e **100** deploys/dia<br>• TLS automático e deploy contínuo via GitHub | Uso estritamente não-comercial no Hobby; funções/proxy de borda possuem timeout curto (mitigado por retry e badge de *Cold Start* no frontend) |
 | **Render Web Service** | Free (`US$ 0/mês`) | • **512 MB RAM** e **0.1 vCPU**<br>• **750 horas/mês** de execução por workspace<br>• **100 GB/mês** de largura de banda | Entra em suspensão (*spin-down*) após **15 min sem tráfego**, gerando *cold start* de ~30–50 s na primeira requisição; disco local é efêmero |
 | **Supabase PostgreSQL** | Free (`US$ 0/mês`) | • **500 MB** de armazenamento de banco<br>• **5 GB/mês** de *egress* (saída de dados)<br>• Até **2 projetos** gratuitos ativos<br>• Limite de conexões (~60 diretas / ~200 pooler) | **Pausa automática após 7 dias** sem atividade; sem backups automáticos PITR; acima das cotas exige upgrade |
 | **GitHub Actions** | Free (`US$ 0/mês`) | • **Ilimitado** em repositórios públicos<br>• **2.000 min/mês** e **500 MB** de artefatos em repositórios privados | Execuções simultâneas limitadas pelos runners padrão do GitHub |
-| **DNS e HTTPS (`*.onrender.com`)** | Incluso (`US$ 0/mês`) | • Subdomínio padrão e certificado Let's Encrypt automáticos | Domínio personalizado exige compra de domínio próprio no registrador |
+| **DNS e HTTPS (`*.vercel.app` / `*.onrender.com`)** | Incluso (`US$ 0/mês`) | • Subdomínios padrão e certificado Let's Encrypt automáticos | Domínio personalizado exige compra de domínio próprio no registrador |
 
 ### Quando o Projeto Passa a Gerar Custo?
 
@@ -296,15 +302,18 @@ ruff check .
 pytest -v --cov=. --cov-report=term-missing
 ```
 
-### Deploy na Nuvem (Supabase + Render)
+### Deploy na Nuvem (Supabase + Render + Vercel)
 
-1. **Supabase:** criar projeto PostgreSQL, copiar a *Connection String* (preferencialmente **Transaction/Session Pooler** compatível com IPv4) garantindo `?sslmode=require` ao final.
-2. **Render Web Service:** conectar o repositório GitHub selecionando **Runtime: Docker**, **Instance Type: Free**, **Health Check Path: `/health`** e configurar as variáveis de ambiente:
+1. **Supabase:** criar projeto PostgreSQL em `sa-east-1`, copiar a *Connection String* (preferencialmente **Transaction/Session Pooler** compatível com IPv4) garantindo `?sslmode=require` ao final.
+2. **Render Web Service (Backend):** conectar o repositório `Computacao-em-Nuvem/backend-api-rest` selecionando **Runtime: Docker**, **Instance Type: Free**, **Health Check Path: `/health`** e configurar as variáveis de ambiente:
    - `FLASK_ENV=production`
    - `RUN_MIGRATIONS=true`
    - `DATABASE_URL=<uri_supabase_com_sslmode_require>`
    - `JWT_SECRET_KEY=<chave_aleatoria_forte>`
    - `SECRET_KEY=<chave_aleatoria_forte>`
+   - `CORS_ORIGINS=https://fsahardware.vercel.app`
+3. **Vercel Frontend Cloud (Frontend):** conectar o repositório `Computacao-em-Nuvem/frontend` na Vercel com deploy contínuo automático na branch `main` e configurar a variável:
+   - `NEXT_PUBLIC_API_URL=https://backend-api-rest-1.onrender.com`
 
 ### Pipeline CI/CD (`.github/workflows/ci.yml`)
 
@@ -312,25 +321,27 @@ Em todo `push` ou `pull_request` para `main`, o GitHub Actions executa automatic
 1. `ruff check .` (análise estática);
 2. `pytest --cov=. --cov-report=term-missing` (suíte completa com cobertura);
 3. `docker build --tag pei-api-rest:ci .` (build da imagem de produção);
-4. Smoke test iniciando o container real e validando `/health` e `/apispec_1.json`.
+4. Smoke test iniciando o container real e validando `/health` e `/apispec_1.json`;
+5. **Continuous Deployment (job `deploy`):** em eventos `push` na branch `main` após aprovação do job `validate`, dispara o webhook `RENDER_DEPLOY_HOOK_URL` (quando configurado em *GitHub Secrets*) para atualizar o container no Render Web Service.
 
 ---
 
 ## 10. Evidências de Deploy e Validação (PEI 2)
 
-- **Deploy Ativo da API (Render):** [https://fsa-hardware-api.onrender.com](https://fsa-hardware-api.onrender.com) ([`/health`](https://fsa-hardware-api.onrender.com/health) · [`/docs/`](https://fsa-hardware-api.onrender.com/docs/))
+- **Deploy Ativo da API (Render):** [https://backend-api-rest-1.onrender.com](https://backend-api-rest-1.onrender.com) ([`/health`](https://backend-api-rest-1.onrender.com/health) · [`/docs/`](https://backend-api-rest-1.onrender.com/docs/))
 - **Frontend Integrado (Vercel):** [https://fsahardware.vercel.app](https://fsahardware.vercel.app)
 
 As capturas de tela da operação em nuvem estão organizadas em [`docs/evidencias/`](docs/evidencias/README.md):
 
 | # | Evidência | Arquivo |
 |---|---|---|
-| 1 | **Render Web Service (Live):** serviço Docker ativo no plano Free com URL pública [`fsa-hardware-api.onrender.com`](https://fsa-hardware-api.onrender.com) | [`01-render-web-service-live.png`](docs/evidencias/01-render-web-service-live.png) |
-| 2 | **Variáveis de Ambiente (Redigidas):** `DATABASE_URL`, `JWT_SECRET_KEY` e `SECRET_KEY` configuradas sem exposição de valores | [`02-render-env-vars-redacted.png`](docs/evidencias/02-render-env-vars-redacted.png) |
+| 1 | **Render Web Service (Live):** serviço Docker ativo no plano Free com URL pública [`backend-api-rest-1.onrender.com`](https://backend-api-rest-1.onrender.com) | [`01-render-web-service-live.png`](docs/evidencias/01-render-web-service-live.png) |
+| 2 | **Variáveis de Ambiente (Redigidas):** `CORS_ORIGINS`, `DATABASE_URL`, `JWT_SECRET_KEY` e `SECRET_KEY` configuradas sem exposição de valores | [`02-render-env-vars-redacted.png`](docs/evidencias/02-render-env-vars-redacted.png) |
 | 3 | **Supabase PostgreSQL:** tabelas `users`, `categories`, `products`, `inventory` e `stock_movements` criadas via migração | [`03-supabase-tables.png`](docs/evidencias/03-supabase-tables.png) |
 | 4 | **GitHub Actions:** pipeline verde validando lint, testes, Docker build e smoke test | [`04-github-actions-green.png`](docs/evidencias/04-github-actions-green.png) |
 | 5 | **Swagger UI e CRUD Funcional:** `/docs/` público e fluxo autenticado de cadastro, listagem e movimentação de estoque | [`05-swagger-ui-crud.png`](docs/evidencias/05-swagger-ui-crud.png) |
 | 6 | **Frontend Web (Vercel):** aplicação Next.js em produção consumindo a API e exibindo o monitor `/health` | [`06-fsahardware.vercel.app.png`](docs/evidencias/06-fsahardware.vercel.app.png) |
+| 7 | **Gestão Ágil (Kanban / GitHub Issues):** quadro de tarefas e divisão de entregas da equipe *(anexar captura)* | `docs/evidencias/07-kanban-issues.png` |
 
 ---
 
