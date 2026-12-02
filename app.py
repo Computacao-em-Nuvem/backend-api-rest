@@ -70,6 +70,7 @@ def _configure_cors(app: Flask) -> None:
         response.headers["Access-Control-Allow-Headers"] = (
             "Content-Type, Authorization"
         )
+        response.headers["Access-Control-Max-Age"] = "600"
         return response
 
 
