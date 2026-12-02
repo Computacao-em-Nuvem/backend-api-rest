@@ -323,7 +323,7 @@ As capturas de tela da operação em nuvem estão organizadas em [`docs/evidenci
 | 1 | **Render Web Service (Live):** serviço Docker ativo no plano Free com URL pública [`fsa-hardware-api.onrender.com`](https://fsa-hardware-api.onrender.com) | [`01-render-web-service-live.png`](docs/evidencias/01-render-web-service-live.png) |
 | 2 | **Variáveis de Ambiente (Redigidas):** `DATABASE_URL`, `JWT_SECRET_KEY` e `SECRET_KEY` configuradas sem exposição de valores | [`02-render-env-vars-redacted.png`](docs/evidencias/02-render-env-vars-redacted.png) |
 | 3 | **Supabase PostgreSQL:** tabelas `users`, `categories`, `products`, `inventory` e `stock_movements` criadas via migração | [`03-supabase-tables.png`](docs/evidencias/03-supabase-tables.png) |
-| 4 | **GitHub Actions (Backend & Frontend):** pipelines verdes validando lint, testes, typecheck, build e smoke test | [`04-github-actions-green.png`](docs/evidencias/04-github-actions-green.png) · [`pt-1`](docs/evidencias/04-github-actions-green-pt-1.png) · [`pt-2`](docs/evidencias/04-github-actions-green-pt-2.png) |
+| 4 | **GitHub Actions:** pipeline verde validando lint, testes, Docker build e smoke test | [`04-github-actions-green.png`](docs/evidencias/04-github-actions-green.png) |
 | 5 | **Swagger UI e CRUD Funcional:** `/docs/` público e fluxo autenticado de cadastro, listagem e movimentação de estoque | [`05-swagger-ui-crud.png`](docs/evidencias/05-swagger-ui-crud.png) |
 | 6 | **Frontend Web (Vercel):** aplicação Next.js em produção consumindo a API e exibindo o monitor `/health` | [`06-fsahardware.vercel.app.png`](docs/evidencias/06-fsahardware.vercel.app.png) |
 
