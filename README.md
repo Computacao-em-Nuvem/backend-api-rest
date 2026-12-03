@@ -78,6 +78,8 @@ A **FSA Hardware & Peripherals** precisa centralizar o catálogo de periféricos
 
 ![System Design e Arquitetura Cloud](docs/arch/system-design.png)
 
+![System Design e Arquitetura Completa Cloud](docs/arch/Apresentacao-PEI2-FSA-Hardware.pptx_20261203_171830_0000.png)
+
 ### Esclarecimento sobre o Provedor PaaS e o Container Registry
 
 1. **Render Web Service é uma PaaS independente:** o Render **não** faz parte do Google Cloud Platform (GCP) nem da AWS. Ele atua como plataforma gerenciada própria (*Platform as a Service*) responsável por construir, hospedar e rotear o container Docker da API.
