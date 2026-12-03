@@ -4,9 +4,9 @@
 
 ### Links Ativos em Nuvem e Repositórios
 - **Frontend Web (Vercel Edge):** [https://fsahardware.vercel.app](https://fsahardware.vercel.app)
-- **API REST (Render Web Service):** [https://backend-api-rest-1.onrender.com](https://backend-api-rest-1.onrender.com)
-- **Swagger UI (`/docs/`):** [https://backend-api-rest-1.onrender.com/docs/](https://backend-api-rest-1.onrender.com/docs/)
-- **Healthcheck (`/health`):** [https://backend-api-rest-1.onrender.com/health](https://backend-api-rest-1.onrender.com/health)
+- **API REST (Render Web Service):** [https://fsa-hardware-api.onrender.com](https://fsa-hardware-api.onrender.com)
+- **Swagger UI (`/docs/`):** [https://fsa-hardware-api.onrender.com/docs/](https://fsa-hardware-api.onrender.com/docs/)
+- **Healthcheck (`/health`):** [https://fsa-hardware-api.onrender.com/health](https://fsa-hardware-api.onrender.com/health)
 - **Repositório Backend (API REST):** [https://github.com/Computacao-em-Nuvem/backend-api-rest](https://github.com/Computacao-em-Nuvem/backend-api-rest)
 - **Repositório Frontend (Next.js):** [https://github.com/Computacao-em-Nuvem/frontend](https://github.com/Computacao-em-Nuvem/frontend)
 
@@ -108,7 +108,7 @@ A **FSA Hardware & Peripherals** precisa centralizar o catálogo de periféricos
 | **Qualidade & Testes** | Pytest `8.3.4`, `pytest-cov 6.0.0`, Ruff | Suíte automatizada de testes, cobertura e lint estático |
 | **Container & Orquestração Local** | Docker + Docker Compose | Empacotamento reproduzível não-root e ambiente local isolado |
 | **CI/CD** | GitHub Actions (`.github/workflows/ci.yml`) | Validação automática em `push`/`PR` para `main` (Ruff, Pytest, Docker Build, Smoke Test) + webhook CD no Render |
-| **Hospedagem Backend (PaaS)** | Render Web Service (Free) | Build via Dockerfile, registry interno, DNS e HTTPS gerenciados (`backend-api-rest-1.onrender.com`) |
+| **Hospedagem Backend (PaaS)** | Render Web Service (Free) | Build via Dockerfile, registry interno, DNS e HTTPS gerenciados (`fsa-hardware-api.onrender.com`) |
 | **Banco Gerenciado (DBaaS)** | Supabase PostgreSQL (Free) | Persistência relacional gerenciada com SSL/TLS |
 
 ### Alternativas Avaliadas e Descartadas
@@ -123,17 +123,17 @@ A **FSA Hardware & Peripherals** precisa centralizar o catálogo de periféricos
 
 ### DNS e Terminação TLS na Borda (Registros Tipo A, CNAME e WAF)
 
-- **MVP Ativo (Domínios Gerenciados):** ao publicar no Render e na Vercel, as plataformas provisionam automaticamente registros DNS públicos com **HTTPS/TLS** (Let's Encrypt) e mitigação DDoS L3/L4 nos domínios gerenciados **`backend-api-rest-1.onrender.com`** (Backend, encaminhando internamente para `$PORT`) e **`fsahardware.vercel.app`** (Frontend).
+- **MVP Ativo (Domínios Gerenciados):** ao publicar no Render e na Vercel, as plataformas provisionam automaticamente registros DNS públicos com **HTTPS/TLS** (Let's Encrypt) e mitigação DDoS L3/L4 nos domínios gerenciados **`fsa-hardware-api.onrender.com`** (Backend, encaminhando internamente para `$PORT`) e **`fsahardware.vercel.app`** (Frontend).
 - **Arquitetura-Alvo com Domínio Customizado (`fsahardware.com.br` — Registros Tipo A, CNAME e WAF):**
   - **Domínio Raiz / Apex (`fsahardware.com.br` — Frontend na Vercel):** configurado via **Registro Tipo `A`** apontando para o Anycast IP da Vercel (`76.76.21.21`), garantindo resolução direta na CDN Edge mais próxima do usuário.
   - **Subdomínio da Aplicação (`app.fsahardware.com.br` — Frontend):** configurado via **Registro Tipo `CNAME`** apontando para `cname.vercel-dns.com`.
-  - **Subdomínio da API (`api.fsahardware.com.br` — Backend no Render):** configurado via **Registro Tipo `CNAME`** apontando para `backend-api-rest-1.onrender.com`, com proxy reverso e **WAF (Web Application Firewall)** na borda (Cloudflare / Render Edge) aplicando proteção contra DDoS, inspeção HTTP, rate limiting e validação estrita de origens permitidas via `CORS_ORIGINS=http://localhost:3000,https://fsahardware.vercel.app` (com cache de preflight `Access-Control-Max-Age: 600`).
+  - **Subdomínio da API (`api.fsahardware.com.br` — Backend no Render):** configurado via **Registro Tipo `CNAME`** apontando para `fsa-hardware-api.onrender.com`, com proxy reverso e **WAF (Web Application Firewall)** na borda (Cloudflare / Render Edge) aplicando proteção contra DDoS, inspeção HTTP, rate limiting e validação estrita de origens permitidas via `CORS_ORIGINS=http://localhost:3000,https://fsahardware.vercel.app` (com cache de preflight `Access-Control-Max-Age: 600`).
 
 ### Controles Implementados no MVP vs. Evoluções Futuras
 
 | Camada | Implementado no MVP (Custo Zero) | Sugerido para Evolução Futura (Fora do MVP por Custo) |
 |---|---|---|
-| **DNS & Borda** | Domínios `fsahardware.vercel.app` e `backend-api-rest-1.onrender.com` com HTTPS automático (Let's Encrypt) | Domínio customizado (`api.fsahardware.com.br`), DNSSEC e CDN/WAF dedicado (ex.: Cloudflare Pro / AWS WAF) |
+| **DNS & Borda** | Domínios `fsahardware.vercel.app` e `fsa-hardware-api.onrender.com` com HTTPS automático (Let's Encrypt) | Domínio customizado (`api.fsahardware.com.br`), DNSSEC e CDN/WAF dedicado (ex.: Cloudflare Pro / AWS WAF) |
 | **Trânsito (In-Transit)** | Cliente → Vercel/Render via HTTPS; Render → Supabase via TCP com TLS obrigatório (`sslmode=require` na `DATABASE_URL`) | **mTLS** (autenticação mútua por certificado cliente) entre serviço e banco |
 | **Rede & Isolamento** | Banco acessado exclusivamente pelo backend; `.env` fora do Git; Postgres do Compose isolado; CORS restrito por `CORS_ORIGINS` | Rede privada (**VPC / Private Link**) sem endpoint público do banco e regras restritivas de *allowlist* por IP fixo |
 | **Identidade & Acessos (IAM)** | JWT `HS256` com expiração configurável, hash de senha (`scrypt`/`pbkdf2`), claim `role` (`operator`/`admin`) transportada no token e validada no banco (com CRUD operacional liberado a `operator` autenticados no MVP), container não-root (`appuser`) e **sem exposição de `anon key` do Supabase** | Segregação estrita por papel em rotas destrutivas (`@admin_required`), provedor OAuth2/OIDC corporativo, rotação automática de segredos via **KMS / Vault** e rate limiting distribuído com Redis |
@@ -313,7 +313,7 @@ pytest -v --cov=. --cov-report=term-missing
    - `SECRET_KEY=<chave_aleatoria_forte>`
    - `CORS_ORIGINS=https://fsahardware.vercel.app`
 3. **Vercel Frontend Cloud (Frontend):** conectar o repositório `Computacao-em-Nuvem/frontend` na Vercel com deploy contínuo automático na branch `main` e configurar a variável:
-   - `NEXT_PUBLIC_API_URL=https://backend-api-rest-1.onrender.com`
+   - `NEXT_PUBLIC_API_URL=fsa-hardware-api.onrender.com`
 
 ### Pipeline CI/CD (`.github/workflows/ci.yml`)
 
@@ -328,14 +328,14 @@ Em todo `push` ou `pull_request` para `main`, o GitHub Actions executa automatic
 
 ## 10. Evidências de Deploy e Validação (PEI 2)
 
-- **Deploy Ativo da API (Render):** [https://backend-api-rest-1.onrender.com](https://backend-api-rest-1.onrender.com) ([`/health`](https://backend-api-rest-1.onrender.com/health) · [`/docs/`](https://backend-api-rest-1.onrender.com/docs/))
+- **Deploy Ativo da API (Render):** [https://fsa-hardware-api.onrender.com](https://fsa-hardware-api.onrender.com) ([`/health`](https://fsa-hardware-api.onrender.com/health) · [`/docs/`](https://fsa-hardware-api.onrender.com/docs/))
 - **Frontend Integrado (Vercel):** [https://fsahardware.vercel.app](https://fsahardware.vercel.app)
 
 As capturas de tela da operação em nuvem estão organizadas em [`docs/evidencias/`](docs/evidencias/README.md):
 
 | # | Evidência | Arquivo |
 |---|---|---|
-| 1 | **Render Web Service (Live):** serviço Docker ativo no plano Free com URL pública [`backend-api-rest-1.onrender.com`](https://backend-api-rest-1.onrender.com) | [`01-render-web-service-live.png`](docs/evidencias/01-render-web-service-live.png) |
+| 1 | **Render Web Service (Live):** serviço Docker ativo no plano Free com URL pública [`fsa-hardware-api.onrender.com`](https://fsa-hardware-api.onrender.com) | [`01-render-web-service-live.png`](docs/evidencias/01-render-web-service-live.png) |
 | 2 | **Variáveis de Ambiente (Redigidas):** `CORS_ORIGINS`, `DATABASE_URL`, `JWT_SECRET_KEY` e `SECRET_KEY` configuradas sem exposição de valores | [`02-render-env-vars-redacted.png`](docs/evidencias/02-render-env-vars-redacted.png) |
 | 3 | **Supabase PostgreSQL:** tabelas `users`, `categories`, `products`, `inventory` e `stock_movements` criadas via migração | [`03-supabase-tables.png`](docs/evidencias/03-supabase-tables.png) |
 | 4 | **GitHub Actions:** pipeline verde validando lint, testes, Docker build e smoke test | [`04-github-actions-green.png`](docs/evidencias/04-github-actions-green.png) |
