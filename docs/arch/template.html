@@ -69,8 +69,8 @@
   .secrets .ico { background: #facc1514; border-color: #facc1544; width: 64px; height: 64px; }
   .secrets b { font-size: 16px; color: #fde68a; }
   .secrets p { font-size: 13px; color: #a8a29e; margin-top: 4px; }
-  .chips { display: flex; gap: 8px; margin-top: 8px; }
-  .chip { font-family: "JetBrains Mono", Consolas, monospace; font-size: 13px; padding: 5px 10px; border-radius: 8px; background: #0d0f14; border: 1px solid #facc1555; color: #fde68a; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { font-family: "JetBrains Mono", Consolas, monospace; font-size: 11.5px; padding: 4px 7px; border-radius: 8px; background: #0d0f14; border: 1px solid #facc1555; color: #fde68a; }
 
   .notes { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .note { font-size: 13px; color: #a7f3d0; background: #2dd4bf10; border: 1px solid #2dd4bf33; border-radius: 10px; padding: 9px 12px; display: flex; align-items: center; gap: 8px; }
@@ -111,26 +111,26 @@
   <p>FSA Hardware &amp; Peripherals — Frontend Edge (Vercel) + API Container (Render PaaS) + PostgreSQL (Supabase)</p>
 </div>
 <div class="abs badge-top">
-  <div class="pill">Next.js 16 + TS</div><div class="pill">Python 3.11 + Flask</div><div class="pill">Docker + Gunicorn</div><div class="pill">PostgreSQL ACID</div>
+  <div class="pill">Next.js 16 + TS</div><div class="pill">Python 3.11 + Flask 3.1</div><div class="pill">SQLAlchemy + Alembic</div><div class="pill">Docker + Gunicorn</div><div class="pill">PostgreSQL ACID</div>
 </div>
 
 <!-- CLIENTES -->
 <div class="abs zone z-client">
   <h2>Clientes &amp; Vercel Edge</h2>
-  <div class="sub">Frontend Next.js 16 · fsahardware.vercel.app</div>
+  <div class="sub">Frontend (fsahardware.vercel.app) · Clientes REST Diretos</div>
   <div class="row">
     <div class="item"><div class="ico">{{G:user:#93c5fd}}</div>Usuários</div>
     <div class="item"><div class="ico">{{G:monitor:#93c5fd}}</div>Vercel / Next.js</div>
     <div class="item"><div class="ico">{{G:phone:#93c5fd}}</div>Mobile</div>
     <div class="item"><div class="ico">{{postman:#FF6C37}}</div>Postman / Docs</div>
   </div>
-  <div class="foot">HTTPS (TLS) · Proxy <b>/proxy-api/*</b> · <b>Bearer &lt;JWT&gt;</b></div>
+  <div class="foot">HTTPS (TLS) · <b>/proxy-api/*</b> &amp; REST Direto · <b>Bearer &lt;JWT&gt;</b></div>
 </div>
 
 <!-- CI/CD -->
 <div class="abs zone z-cicd">
-  <h2>CI/CD (Actions + Vercel)</h2>
-  <div class="sub">Esteira de validação e entrega contínua</div>
+  <h2>CI/CD Backend (Actions)</h2>
+  <div class="sub">Esteira automatizada (.github/workflows/ci.yml)</div>
   <div class="flow">
     <div class="item"><div class="ico">{{git:#F05032}}</div>Git Push / PR</div>
     <div class="arrow-r">➜</div>
@@ -142,9 +142,9 @@
     <div class="step">{{G:check:#c084fc}} Lint (Ruff)</div>
     <div class="step">{{G:check:#c084fc}} Pytest (85%+)</div>
     <div class="step">{{docker:#c084fc}} Docker Build</div>
-    <div class="step">{{G:check:#c084fc}} Smoke Test</div>
+    <div class="step">{{G:check:#c084fc}} Smoke Test (/health)</div>
   </div>
-  <div class="ok">✓ CI aprovado → RENDER_DEPLOY_HOOK_URL &amp; Vercel CD</div>
+  <div class="ok">✓ CI aprovado → Render Deploy Hook (CD)</div>
 </div>
 
 <!-- RENDER -->
@@ -153,13 +153,13 @@
   <div class="sub">PaaS independente (us-east-1) · Registry interno · Stateless</div>
 
   <div class="container">
-    <div class="ctitle">{{docker:#2496ED}} Container Docker <span>Stateless</span></div>
+    <div class="ctitle">{{docker:#2496ED}} Container Docker · Python 3.11-slim <span>Stateless · Não-root (appuser)</span></div>
     <div class="stack">
-      <div class="card"><div class="ico">{{gunicorn:#499848}}</div><b>Gunicorn</b><small>Servidor WSGI<br>workers de produção</small></div>
+      <div class="card"><div class="ico">{{gunicorn:#499848}}</div><b>Gunicorn</b><small>Servidor WSGI<br>workers + threads</small></div>
       <div class="sep">➜</div>
-      <div class="card"><div class="ico">{{flask:#ffffff}}</div><b>Flask</b><small>API REST (/api/v1)<br>+ Swagger (/docs/)</small></div>
+      <div class="card"><div class="ico">{{flask:#ffffff}}</div><b>Flask 3.1</b><small>API REST (/api/v1)<br>Swagger (/docs/) + /health</small></div>
       <div class="sep">➜</div>
-      <div class="card"><div class="ico">{{python:#FFD43B}}</div><b>Python 3.11</b><small>Runtime da<br>aplicação</small></div>
+      <div class="card"><div class="ico">{{G:db:#38bdf8}}</div><b>SQLAlchemy</b><small>ORM + Pool (Psycopg 3)<br>Migrations (Alembic)</small></div>
     </div>
     <div class="stack" style="margin-top:12px">
       <div class="card jwt" style="flex-direction:row; justify-content:flex-start; gap:16px; padding:14px 18px; text-align:left">
@@ -174,7 +174,7 @@
     <div>
       <b>Environment Secrets</b>
       <p>Injetadas no container em runtime — fora do código-fonte</p>
-      <div class="chips"><span class="chip">DATABASE_URL</span><span class="chip">JWT_SECRET_KEY</span><span class="chip">SECRET_KEY</span><span class="chip">CORS_ORIGINS</span></div>
+      <div class="chips"><span class="chip">DATABASE_URL</span><span class="chip">JWT_SECRET_KEY</span><span class="chip">SECRET_KEY</span><span class="chip">CORS_ORIGINS</span><span class="chip">RUN_MIGRATIONS</span></div>
     </div>
   </div>
 
