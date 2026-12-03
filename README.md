@@ -41,7 +41,7 @@ API REST de gerenciamento de catálogo e estoque desenvolvida para a **FSA Hardw
 ### Fluxo de Trabalho e Metodologia Ágil
 
 - **Gestão de Tarefas (Kanban / GitHub Issues):** demandas quebradas em histórias técnicas (autenticação, schema/migrações, CRUD de produtos, estoque transacional, frontend Next.js, CI/CD e deploy), acompanhadas em colunas *To Do → In Progress → Review → Done*.
-  - **Quadro Kanban / Issues (GitHub Projects):** `https://github.com/orgs/Computacao-em-Nuvem/projects` *(evidência visual em [`docs/evidencias/07-kanban-issues.png`](docs/evidencias/07-kanban-issues.png))*
+  - **Quadro Kanban / Issues (GitHub Projects):** `https://github.com/orgs/Computacao-em-Nuvem/projects` *(evidência visual em [`docs/evidencias/07-kanban-issues.png`](docs/evidencias/07-kanban-issues.png)(https://trello.com/b/KJe7PrUv/pei-2-api-rest-fsa-hardware-comp-em-nuvem))*
 - **Estratégia de Branches e Pull Requests:** desenvolvimento isolado em branches temáticas (`feat/*`, `fix/*`, `docs/*`, `chore/*`) com integração em `main` condicionada à aprovação do workflow de CI.
 - **Commits Semânticos (Conventional Commits):** histórico padronizado com prefixos `feat:`, `fix:`, `docs:`, `chore:` e `test:`, facilitando rastreabilidade e auditoria das entregas.
 
